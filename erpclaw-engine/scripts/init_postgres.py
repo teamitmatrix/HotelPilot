@@ -51,11 +51,17 @@ def _load_module(name: str, path: Path):
     return module
 
 
+def _ensure_api_on_path() -> None:
+    """WebClaw modules import each other as ``db_access``, ``db``, and so on."""
+    api = str(ROOT / "webclaw" / "api")
+    if api not in sys.path:
+        sys.path.insert(0, api)
+
+
 def _webclaw_extra_modules():
     """RBAC / ops / billing modules (lazy on SQLite, explicit on Postgres)."""
+    _ensure_api_on_path()
     api = ROOT / "webclaw" / "api"
-    if str(api) not in sys.path:
-        sys.path.insert(0, str(api))
     rbac = _load_module("webclaw_rbac", api / "rbac.py")
     admin_ops = _load_module("webclaw_admin_ops", api / "admin_ops.py")
     admin_platform = _load_module("webclaw_admin_platform", api / "admin_platform.py")
@@ -64,6 +70,7 @@ def _webclaw_extra_modules():
 
 
 def _adapted_sections():
+    _ensure_api_on_path()
     from erpclaw_lib.pg_ddl import adapt_ddl_for_postgres
     import init_schema
 
@@ -98,6 +105,7 @@ def _print_sql() -> None:
 
 
 def _execute() -> None:
+    _ensure_api_on_path()
     os.environ["DB_TYPE"] = "postgres"
     import init_schema
     from erpclaw_lib.db import get_connection
