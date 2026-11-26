@@ -62,14 +62,17 @@ def main() -> None:
         subprocess.check_call(
             [sys.executable, "/app/erpclaw-engine/scripts/init_postgres.py"]
         )
-    os.chdir("/app/webclaw")
+    # Modules use bare imports such as ``import env_loader``.
+    api_dir = "/app/webclaw/api"
+    os.environ["PYTHONPATH"] = api_dir + os.pathsep + os.environ.get("PYTHONPATH", "")
+    os.chdir(api_dir)
     os.execvp(
         sys.executable,
         [
             sys.executable,
             "-m",
             "uvicorn",
-            "api.main:app",
+            "main:app",
             "--host",
             "0.0.0.0",
             "--port",
