@@ -1,0 +1,40 @@
+FROM node:20-bookworm-slim AS build
+
+WORKDIR /src
+ENV NEXT_TELEMETRY_DISABLED=1
+
+# Server-side rewrite target. The browser keeps using same-origin /api/v1.
+ARG API_URL=http://api:8001
+ENV API_URL=${API_URL}
+
+COPY webclaw/web/package.json webclaw/web/package-lock.json ./
+COPY webclaw/web/scripts ./scripts
+RUN npm ci
+
+COPY webclaw/web ./
+RUN npm run build
+
+FROM node:20-bookworm-slim AS runtime
+
+WORKDIR /srv
+ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1 \
+    HOSTNAME=0.0.0.0 \
+    PORT=3000 \
+    API_URL=http://api:8001 \
+    PMS_ROOT=/app \
+    ERPCLAW_ENGINE_PATH=/app/erpclaw-engine
+
+COPY --from=build /src/.next/standalone ./
+COPY --from=build /src/.next/static ./.next/static
+COPY --from=build /src/public ./public
+COPY hospitalityclaw /app/hospitalityclaw
+COPY erpclaw-engine /app/erpclaw-engine
+
+USER node
+EXPOSE 3000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
+    CMD node -e "fetch('http://127.0.0.1:3000').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+
+CMD ["node", "server.js"]

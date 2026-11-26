@@ -78,3 +78,21 @@ cd webclaw\api
 cd ..\web
 npm test
 ```
+
+## Server deploy
+
+PostgreSQL stays on the VPS. Docker runs only the API and the web app, and they reach the database through `host.docker.internal`.
+
+Images:
+
+| File | Image |
+|------|--------|
+| `deploy/Dockerfile.api` | FastAPI on port 8001 |
+| `deploy/Dockerfile.web` | Next.js standalone server on port 3000 |
+| `docker-compose.yml` | Runs both and stores backups in the `hotelpilot-data` volume |
+
+`deploy/.env.example` lists the runtime settings. `deploy/.env` is gitignored. The images do not copy `.env` files. On the first boot, set `HOTELPILOT_INIT_DB=1` so the API creates the schema, then set it back to `0`.
+
+The containers listen on the VPS loopback (`127.0.0.1:3000` and `127.0.0.1:8001`). Put a reverse proxy in front of them: send `/api/` to port 8001 and everything else to port 3000. Leave `NEXT_PUBLIC_API_URL` unset so the browser calls `/api/v1` on the same origin. Set `WEBCLAW_HTTPS=true` after that proxy terminates TLS.
+
+PostgreSQL has to accept connections from the Docker bridge, not only from `127.0.0.1`. `listen_addresses` must include the host address Docker uses, and `pg_hba.conf` must allow the `hotelpilot` user from `172.16.0.0/12`. Use a non-superuser role so row-level security applies.

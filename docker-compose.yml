@@ -1,0 +1,51 @@
+# HotelPilot on a VPS. PostgreSQL is installed on the host, not in Compose.
+# Copy deploy/.env.example to deploy/.env before the first start.
+
+name: hotelpilot
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.api
+    env_file:
+      - deploy/.env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:8001:8001"
+    volumes:
+      - hotelpilot-data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/api/v1/health')",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.web
+      args:
+        API_URL: http://api:8001
+    environment:
+      API_URL: http://api:8001
+      PMS_ROOT: /app
+      ERPCLAW_ENGINE_PATH: /app/erpclaw-engine
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  hotelpilot-data:
