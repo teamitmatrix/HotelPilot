@@ -1,7 +1,7 @@
 """Default guest notification triggers and message templates."""
 from __future__ import annotations
 
-TRIGGERS = ("booking_confirmation", "pre_arrival", "folio_receipt")
+TRIGGERS = ("booking_confirmation", "pre_arrival", "folio_receipt", "review_request")
 
 TRIGGER_META = {
     "booking_confirmation": {
@@ -31,6 +31,14 @@ TRIGGER_META = {
             "guest_name", "hotel_name", "confirmation_code", "checkin_date",
             "checkout_date", "total_amount", "balance", "folio_id",
             "payment_method", "charges_summary", "currency",
+        ],
+    },
+    "review_request": {
+        "label": "Post-stay review request",
+        "description": "Asks the guest to leave a review after checkout (scheduled).",
+        "placeholders": [
+            "guest_name", "guest_first_name", "hotel_name", "confirmation_code",
+            "checkin_date", "checkout_date", "review_url", "hotel_phone", "hotel_email",
         ],
     },
 }
@@ -114,6 +122,29 @@ DEFAULT_TEMPLATES = {
             "{{total_amount}} {{currency}} is ready. Thank you for staying with us!"
         ),
     },
+    "review_request": {
+        "enabled": False,
+        "channels": {"email": True, "sms": False, "whatsapp": False},
+        "delay_hours": 24,
+        "review_url": "",
+        "email_subject": "How was your stay at {{hotel_name}}?",
+        "email_body": (
+            "Dear {{guest_name}},\n\n"
+            "Thank you for staying at {{hotel_name}} "
+            "({{checkin_date}} → {{checkout_date}}).\n\n"
+            "We would love your feedback. Please leave a quick review here:\n"
+            "{{review_url}}\n\n"
+            "Your comments help us improve.\n\n"
+            "{{hotel_name}}\n{{hotel_phone}}"
+        ),
+        "sms_body": (
+            "{{hotel_name}}: Thanks for staying with us! Please leave a review: {{review_url}}"
+        ),
+        "whatsapp_body": (
+            "Hi {{guest_first_name}} — thanks for choosing {{hotel_name}}. "
+            "Mind leaving a short review? {{review_url}}"
+        ),
+    },
 }
 
 
@@ -127,6 +158,10 @@ def deep_merge_trigger(defaults: dict, override: dict | None) -> dict:
         "sms_body": defaults.get("sms_body") or "",
         "whatsapp_body": defaults.get("whatsapp_body") or "",
     }
+    if "delay_hours" in defaults:
+        out["delay_hours"] = int(defaults.get("delay_hours") or 24)
+    if "review_url" in defaults:
+        out["review_url"] = str(defaults.get("review_url") or "")
     if not isinstance(override, dict):
         return out
     if "enabled" in override:
@@ -136,9 +171,14 @@ def deep_merge_trigger(defaults: dict, override: dict | None) -> dict:
         for k in ("email", "sms", "whatsapp"):
             if k in ch:
                 out["channels"][k] = bool(ch[k])
-    for key in ("email_subject", "email_body", "sms_body", "whatsapp_body"):
+    for key in ("email_subject", "email_body", "sms_body", "whatsapp_body", "review_url"):
         if key in override and override[key] is not None:
             out[key] = str(override[key])
+    if "delay_hours" in override and override["delay_hours"] is not None:
+        try:
+            out["delay_hours"] = max(0, int(override["delay_hours"]))
+        except Exception:
+            pass
     return out
 
 

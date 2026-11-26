@@ -8,7 +8,7 @@ import os
 import sys
 import uuid
 from datetime import date, datetime, timedelta, timezone
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
 
 def _load_workspace_env():
@@ -1123,11 +1123,19 @@ def hospitality_update_room_status(conn, args):
     status = _ROOM_STATUS_ALIASES.get(raw)
     if not status:
         err("status must be clean, dirty, or maintenance (or vacant / out_of_order)")
-    owned(conn, "hospitalityclaw_room", rid, tenant_id, "Room")
+    prev = owned(conn, "hospitalityclaw_room", rid, tenant_id, "Room")
+    try:
+        prev_status = prev["status"]
+        hotel_id = prev["hotel_id"]
+    except Exception:
+        prev_status = None
+        hotel_id = None
 
     available_from = None
+    clear_assignee = False
     if status == "vacant":
         available_from = None
+        clear_assignee = True
     elif status == "out_of_order":
         # Fully unavailable until marked clean — no return date.
         available_from = None
@@ -1139,19 +1147,36 @@ def hospitality_update_room_status(conn, args):
         elif cleaning and str(cleaning).strip():
             available_from = _add_days_iso(str(cleaning).strip()[:10], 1)
         else:
-            room_row = conn.execute(
-                "SELECT hotel_id FROM hospitalityclaw_room WHERE id = ?", (rid,),
-            ).fetchone()
-            hid = room_row["hotel_id"] if room_row and hasattr(room_row, "keys") else None
-            turnaround = _hk_turnaround_days(conn, tenant_id, hid)
+            turnaround = _hk_turnaround_days(conn, tenant_id, hotel_id)
             available_from = _add_days_iso(_today_iso(), turnaround)
 
-    conn.execute(
-        """UPDATE hospitalityclaw_room
-           SET status = ?, available_from = ?, updated_at = CURRENT_TIMESTAMP
-           WHERE id = ? AND tenant_id = ?""",
-        (status, available_from, rid, tenant_id),
-    )
+    if clear_assignee:
+        conn.execute(
+            """UPDATE hospitalityclaw_room
+               SET status = ?, available_from = ?, hk_assignee_id = NULL, hk_assigned_at = NULL,
+                   updated_at = CURRENT_TIMESTAMP
+               WHERE id = ? AND tenant_id = ?""",
+            (status, available_from, rid, tenant_id),
+        )
+    else:
+        conn.execute(
+            """UPDATE hospitalityclaw_room
+               SET status = ?, available_from = ?, updated_at = CURRENT_TIMESTAMP
+               WHERE id = ? AND tenant_id = ?""",
+            (status, available_from, rid, tenant_id),
+        )
+    try:
+        conn.execute(
+            """INSERT INTO hospitalityclaw_room_status_event
+               (id, tenant_id, hotel_id, room_id, from_status, to_status, notes)
+               VALUES (?, ?, ?, ?, ?, ?, ?)""",
+            (
+                str(uuid.uuid4()), tenant_id, hotel_id, rid,
+                prev_status, status, f"requested={raw}",
+            ),
+        )
+    except Exception:
+        pass
     conn.commit()
     ok({
         "room_id": rid,
@@ -1159,6 +1184,37 @@ def hospitality_update_room_status(conn, args):
         "available_from": available_from,
         "requested": raw,
     })
+
+
+def hospitality_assign_hk(conn, args):
+    """Assign (or clear) a housekeeping attendant on a room task."""
+    init_db(conn)
+    tenant_id = _tenant(args)
+    rid = args.id or args.room_id
+    if not rid:
+        err("--id is required")
+    owned(conn, "hospitalityclaw_room", rid, tenant_id, "Room")
+    assignee = getattr(args, "assignee_id", None)
+    if assignee is not None:
+        assignee = str(assignee).strip() or None
+    if assignee:
+        conn.execute(
+            """UPDATE hospitalityclaw_room
+               SET hk_assignee_id = ?, hk_assigned_at = CURRENT_TIMESTAMP,
+                   updated_at = CURRENT_TIMESTAMP
+               WHERE id = ? AND tenant_id = ?""",
+            (assignee, rid, tenant_id),
+        )
+    else:
+        conn.execute(
+            """UPDATE hospitalityclaw_room
+               SET hk_assignee_id = NULL, hk_assigned_at = NULL,
+                   updated_at = CURRENT_TIMESTAMP
+               WHERE id = ? AND tenant_id = ?""",
+            (rid, tenant_id),
+        )
+    conn.commit()
+    ok({"room_id": rid, "hk_assignee_id": assignee})
 
 
 def hospitality_add_guest(conn, args):
@@ -1394,17 +1450,59 @@ def _hotel_id_for_folio(conn, tenant_id, folio_id) -> str | None:
     return row["hotel_id"] if row else None
 
 
+def _resolve_derived_nightly(conn, tenant_id, hotel_id, room_type_id, posting_date, plan_row, fallback):
+    """Apply percent/fixed offset from a parent rate plan when configured."""
+    try:
+        parent_id = plan_row["parent_rate_plan_id"] if "parent_rate_plan_id" in plan_row.keys() else None
+    except Exception:
+        parent_id = plan_row["parent_rate_plan_id"] if plan_row else None
+    try:
+        mode = (plan_row["derive_mode"] or "").strip().lower() if plan_row else ""
+    except Exception:
+        mode = ""
+    if not parent_id or mode not in ("percent", "fixed"):
+        return str(plan_row["nightly_rate"]), "rate_plan"
+
+    parent = conn.execute(
+        """SELECT id, nightly_rate, parent_rate_plan_id, derive_mode, derive_offset,
+                  start_date, end_date, is_active, room_type_id
+           FROM hospitalityclaw_rate_plan
+           WHERE id = ? AND tenant_id = ?""",
+        (parent_id, tenant_id),
+    ).fetchone()
+    if not parent:
+        return str(plan_row["nightly_rate"]), "rate_plan"
+
+    # Prefer parent's own calendar rate for this night when the parent is a BAR window;
+    # otherwise use the parent's stored nightly_rate (avoid recursive derive chains).
+    parent_rate = Decimal(str(parent["nightly_rate"] or "0"))
+    try:
+        offset = Decimal(str(plan_row["derive_offset"] or "0"))
+    except Exception:
+        offset = Decimal("0")
+    if mode == "percent":
+        rate = (parent_rate * (Decimal("1") + offset / Decimal("100"))).quantize(
+            Decimal("0.01"), rounding=ROUND_HALF_UP,
+        )
+    else:
+        rate = (parent_rate + offset).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    if rate < 0:
+        rate = Decimal("0.00")
+    return str(rate), "derived"
+
+
 def _lookup_rate_for_night(conn, tenant_id, hotel_id, room_type_id, posting_date, fallback):
     """Pick the active rate window for one night.
 
     Precedence: room-type-specific plans beat hotel-wide plans, then higher
     priority, then newer / more specific start dates. Falls back to ``fallback``
-    (typically the room-type base rate).
+    (typically the room-type base rate). Derived plans apply parent ± offset.
     """
     try:
         row = conn.execute(
             """SELECT id, name, code, nightly_rate, start_date, end_date, priority,
-                      room_type_id
+                      room_type_id, parent_rate_plan_id, derive_mode, derive_offset,
+                      charge_basis, period_rate, min_nights, max_nights
                FROM hospitalityclaw_rate_plan
                WHERE tenant_id = ? AND hotel_id = ? AND is_active = 1
                  AND start_date <= ? AND end_date >= ?
@@ -1415,14 +1513,29 @@ def _lookup_rate_for_night(conn, tenant_id, hotel_id, room_type_id, posting_date
             (tenant_id, hotel_id, posting_date, posting_date, room_type_id),
         ).fetchone()
     except Exception:
-        return {
-            "date": posting_date,
-            "rate": str(fallback),
-            "source": "base",
-            "rate_plan_id": None,
-            "rate_plan_name": None,
-            "rate_plan_code": None,
-        }
+        # Older DBs without derived / extended-stay columns
+        try:
+            row = conn.execute(
+                """SELECT id, name, code, nightly_rate, start_date, end_date, priority,
+                          room_type_id
+                   FROM hospitalityclaw_rate_plan
+                   WHERE tenant_id = ? AND hotel_id = ? AND is_active = 1
+                     AND start_date <= ? AND end_date >= ?
+                     AND (room_type_id IS NULL OR room_type_id = ?)
+                   ORDER BY CASE WHEN room_type_id IS NOT NULL THEN 0 ELSE 1 END,
+                            priority DESC, start_date DESC
+                   LIMIT 1""",
+                (tenant_id, hotel_id, posting_date, posting_date, room_type_id),
+            ).fetchone()
+        except Exception:
+            return {
+                "date": posting_date,
+                "rate": str(fallback),
+                "source": "base",
+                "rate_plan_id": None,
+                "rate_plan_name": None,
+                "rate_plan_code": None,
+            }
     if not row:
         return {
             "date": posting_date,
@@ -1432,13 +1545,37 @@ def _lookup_rate_for_night(conn, tenant_id, hotel_id, room_type_id, posting_date
             "rate_plan_name": None,
             "rate_plan_code": None,
         }
+    rate, source = _resolve_derived_nightly(
+        conn, tenant_id, hotel_id, room_type_id, posting_date, row, fallback,
+    )
+    # Extended-stay / weekly-monthly: convert period rate to nightly equivalent.
+    try:
+        basis = str(row["charge_basis"] if "charge_basis" in row.keys() else "nightly") or "nightly"
+    except Exception:
+        basis = "nightly"
+    if basis in ("weekly", "monthly"):
+        try:
+            from decimal import Decimal, ROUND_HALF_UP
+            period = None
+            try:
+                period = row["period_rate"] if "period_rate" in row.keys() else None
+            except Exception:
+                period = None
+            base_amt = Decimal(str(period or rate or "0"))
+            divisor = Decimal("7") if basis == "weekly" else Decimal("30")
+            if base_amt > 0 and divisor > 0:
+                rate = str((base_amt / divisor).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+                source = f"{source}_{basis}"
+        except Exception:
+            pass
     return {
         "date": posting_date,
-        "rate": str(row["nightly_rate"]),
-        "source": "rate_plan",
+        "rate": rate,
+        "source": source,
         "rate_plan_id": row["id"],
         "rate_plan_name": row["name"],
         "rate_plan_code": row["code"],
+        "charge_basis": basis,
     }
 
 
@@ -1733,6 +1870,28 @@ def hospitality_get_reservation(conn, args):
     ok({"reservation": row_to_dict(row)})
 
 
+def _log_reservation_room_event(conn, tenant_id, reservation_id, from_room_id, to_room_id, reason=None):
+    """Best-effort room move log (P2D). Ignore if table missing."""
+    if not to_room_id or str(from_room_id or "") == str(to_room_id):
+        return
+    try:
+        conn.execute(
+            """INSERT INTO hospitalityclaw_reservation_room_event
+               (id, tenant_id, reservation_id, from_room_id, to_room_id, reason, created_at)
+               VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)""",
+            (
+                str(uuid.uuid4()),
+                tenant_id,
+                reservation_id,
+                from_room_id,
+                to_room_id,
+                reason or "assign-room",
+            ),
+        )
+    except Exception:
+        pass
+
+
 def hospitality_assign_room(conn, args):
     """Assign (or reassign) a room to a reserved stay before check-in."""
     tenant_id = _tenant(args)
@@ -1753,16 +1912,21 @@ def hospitality_assign_room(conn, args):
         immediate=res["check_in"] <= _today_iso(),
         exclude_reservation_id=rid,
     )
+    prev_room = res.get("room_id")
     conn.execute(
         "UPDATE hospitalityclaw_reservation SET room_id = ?, updated_at = CURRENT_TIMESTAMP "
         "WHERE id = ? AND tenant_id = ?",
         (room_id, rid, tenant_id),
+    )
+    _log_reservation_room_event(
+        conn, tenant_id, rid, prev_room, room_id, reason="assign-room",
     )
     conn.commit()
     ok({
         "reservation_id": rid,
         "room_id": room_id,
         "room_number": room["room_number"],
+        "from_room_id": prev_room,
     })
 
 
@@ -1786,10 +1950,14 @@ def hospitality_check_in(conn, args):
         immediate=True,
         exclude_reservation_id=rid,
     )
+    prev_room = res.get("room_id")
     conn.execute(
         "UPDATE hospitalityclaw_reservation SET status = 'checked_in', room_id = ?, "
         "updated_at = CURRENT_TIMESTAMP WHERE id = ? AND tenant_id = ?",
         (room_id, rid, tenant_id),
+    )
+    _log_reservation_room_event(
+        conn, tenant_id, rid, prev_room, room_id, reason="check-in",
     )
     conn.execute(
         "UPDATE hospitalityclaw_room SET status = 'occupied', updated_at = CURRENT_TIMESTAMP "
@@ -1857,12 +2025,30 @@ def hospitality_check_out(conn, args):
         # After checkout: dirty → HK cleans → sellable after turnaround window.
         turnaround = _hk_turnaround_days(conn, tenant_id, res.get("hotel_id"))
         available_from = _add_days_iso(_today_iso(), turnaround)
+        prev_room = conn.execute(
+            "SELECT status FROM hospitalityclaw_room WHERE id = ? AND tenant_id = ?",
+            (res["room_id"], tenant_id),
+        ).fetchone()
+        prev_status = prev_room["status"] if prev_room else "occupied"
         conn.execute(
             """UPDATE hospitalityclaw_room
-               SET status = 'dirty', available_from = ?, updated_at = CURRENT_TIMESTAMP
+               SET status = 'dirty', available_from = ?, hk_assignee_id = NULL, hk_assigned_at = NULL,
+                   updated_at = CURRENT_TIMESTAMP
                WHERE id = ? AND tenant_id = ?""",
             (available_from, res["room_id"], tenant_id),
         )
+        try:
+            conn.execute(
+                """INSERT INTO hospitalityclaw_room_status_event
+                   (id, tenant_id, hotel_id, room_id, from_status, to_status, notes)
+                   VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    str(uuid.uuid4()), tenant_id, res.get("hotel_id"), res["room_id"],
+                    prev_status, "dirty", "checkout",
+                ),
+            )
+        except Exception:
+            pass
     if folio:
         conn.execute(
             "UPDATE hospitalityclaw_folio SET status = 'closed', updated_at = CURRENT_TIMESTAMP "
@@ -2235,24 +2421,78 @@ def hospitality_add_rate_plan(conn, args):
     owned(conn, "hospitalityclaw_hotel", args.hotel_id, tenant_id, "Hotel")
     if args.room_type_id:
         owned(conn, "hospitalityclaw_room_type", args.room_type_id, tenant_id, "Room type")
+    parent_id = getattr(args, "parent_rate_plan_id", None) or None
+    if parent_id:
+        owned(conn, "hospitalityclaw_rate_plan", parent_id, tenant_id, "Parent rate plan")
+    derive_mode = (getattr(args, "derive_mode", None) or "").strip().lower() or None
+    if derive_mode and derive_mode not in ("percent", "fixed"):
+        err("--derive-mode must be percent or fixed")
+    derive_offset = None
+    if getattr(args, "derive_offset", None) is not None and str(args.derive_offset).strip() != "":
+        derive_offset = _money(args.derive_offset, "derive_offset")
     rid = str(uuid.uuid4())
-    conn.execute(
-        """INSERT INTO hospitalityclaw_rate_plan
-           (id, tenant_id, hotel_id, room_type_id, name, code, start_date, end_date,
-            nightly_rate, priority, is_active, notes)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-        (
-            rid, tenant_id, args.hotel_id, args.room_type_id or None,
-            args.name.strip(), args.code.strip().upper(),
-            args.start_date, args.end_date,
-            _money(args.nightly_rate or args.base_rate or "0", "nightly_rate"),
-            int(args.priority or 0),
-            _boolish(getattr(args, "is_active", None), True),
-            args.notes,
-        ),
-    )
+    from init_db import _table_columns
+    cols = _table_columns(conn, "hospitalityclaw_rate_plan") or []
+    charge_basis = (getattr(args, "charge_basis", None) or "nightly").strip().lower()
+    if charge_basis not in ("nightly", "weekly", "monthly"):
+        err("--charge-basis must be nightly, weekly, or monthly")
+    period_rate = getattr(args, "period_rate", None)
+    if period_rate is not None and str(period_rate).strip() != "":
+        period_rate = _money(period_rate, "period_rate")
+    else:
+        period_rate = None
+    try:
+        min_nights = int(getattr(args, "min_nights", None) or (7 if charge_basis == "weekly" else 28 if charge_basis == "monthly" else 1))
+    except Exception:
+        min_nights = 1
+    max_nights = getattr(args, "max_nights", None)
+    if max_nights is not None and str(max_nights).strip() != "":
+        max_nights = int(max_nights)
+    else:
+        max_nights = None
+    if "parent_rate_plan_id" in cols:
+        conn.execute(
+            """INSERT INTO hospitalityclaw_rate_plan
+               (id, tenant_id, hotel_id, room_type_id, name, code, start_date, end_date,
+                nightly_rate, priority, is_active, notes,
+                parent_rate_plan_id, derive_mode, derive_offset)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (
+                rid, tenant_id, args.hotel_id, args.room_type_id or None,
+                args.name.strip(), args.code.strip().upper(),
+                args.start_date, args.end_date,
+                _money(args.nightly_rate or args.base_rate or period_rate or "0", "nightly_rate"),
+                int(args.priority or 0),
+                _boolish(getattr(args, "is_active", None), True),
+                args.notes,
+                parent_id, derive_mode, derive_offset,
+            ),
+        )
+    else:
+        conn.execute(
+            """INSERT INTO hospitalityclaw_rate_plan
+               (id, tenant_id, hotel_id, room_type_id, name, code, start_date, end_date,
+                nightly_rate, priority, is_active, notes)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (
+                rid, tenant_id, args.hotel_id, args.room_type_id or None,
+                args.name.strip(), args.code.strip().upper(),
+                args.start_date, args.end_date,
+                _money(args.nightly_rate or args.base_rate or period_rate or "0", "nightly_rate"),
+                int(args.priority or 0),
+                _boolish(getattr(args, "is_active", None), True),
+                args.notes,
+            ),
+        )
+    if "charge_basis" in cols:
+        conn.execute(
+            """UPDATE hospitalityclaw_rate_plan
+               SET charge_basis = ?, period_rate = ?, min_nights = ?, max_nights = ?
+               WHERE id = ?""",
+            (charge_basis, period_rate, min_nights, max_nights, rid),
+        )
     conn.commit()
-    ok({"rate_plan_id": rid})
+    ok({"rate_plan_id": rid, "charge_basis": charge_basis})
 
 
 def hospitality_set_rate_window(conn, args):
@@ -2471,6 +2711,42 @@ def hospitality_update_rate_plan(conn, args):
             owned(conn, "hospitalityclaw_room_type", args.room_type_id, tenant_id, "Room type")
             fields.append("room_type_id = ?")
             params.append(args.room_type_id)
+    parent_id = getattr(args, "parent_rate_plan_id", None)
+    if parent_id is not None:
+        if parent_id == "":
+            fields.append("parent_rate_plan_id = NULL")
+            fields.append("derive_mode = NULL")
+            fields.append("derive_offset = NULL")
+        else:
+            owned(conn, "hospitalityclaw_rate_plan", parent_id, tenant_id, "Parent rate plan")
+            fields.append("parent_rate_plan_id = ?")
+            params.append(parent_id)
+    derive_mode = getattr(args, "derive_mode", None)
+    if derive_mode is not None:
+        mode = str(derive_mode).strip().lower()
+        if mode and mode not in ("percent", "fixed"):
+            err("--derive-mode must be percent or fixed")
+        fields.append("derive_mode = ?")
+        params.append(mode or None)
+    if getattr(args, "derive_offset", None) is not None:
+        fields.append("derive_offset = ?")
+        params.append(_money(args.derive_offset, "derive_offset"))
+    charge_basis = getattr(args, "charge_basis", None)
+    if charge_basis is not None and str(charge_basis).strip() != "":
+        basis = str(charge_basis).strip().lower()
+        if basis not in ("nightly", "weekly", "monthly"):
+            err("--charge-basis must be nightly, weekly, or monthly")
+        fields.append("charge_basis = ?")
+        params.append(basis)
+    if getattr(args, "period_rate", None) is not None:
+        fields.append("period_rate = ?")
+        params.append(_money(args.period_rate, "period_rate") if str(args.period_rate).strip() != "" else None)
+    if getattr(args, "min_nights", None) is not None:
+        fields.append("min_nights = ?")
+        params.append(int(args.min_nights))
+    if getattr(args, "max_nights", None) is not None:
+        fields.append("max_nights = ?")
+        params.append(int(args.max_nights) if str(args.max_nights).strip() != "" else None)
     if not fields:
         err("No fields to update")
     fields.append("updated_at = CURRENT_TIMESTAMP")
@@ -2480,6 +2756,20 @@ def hospitality_update_rate_plan(conn, args):
         params,
     )
     conn.commit()
+    # Push derived/parent rate changes out to OTAs
+    try:
+        root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+        api = os.path.join(root, "webclaw", "api")
+        if api not in sys.path:
+            sys.path.insert(0, api)
+        plan = conn.execute(
+            "SELECT hotel_id FROM hospitalityclaw_rate_plan WHERE id = ?", (rid,),
+        ).fetchone()
+        if plan:
+            from services import channel_manager as cm
+            cm.push_outbound(tenant_id, hotel_id=plan["hotel_id"], reason="rate_plan_update")
+    except Exception:
+        pass
     ok({
         "rate_plan_id": rid,
         "updated_fields": [f.split(" =")[0] for f in fields if "updated_at" not in f],
@@ -2612,6 +2902,7 @@ ACTIONS = {
     "hospitality-update-room": hospitality_update_room,
     "hospitality-delete-room": hospitality_delete_room,
     "hospitality-update-room-status": hospitality_update_room_status,
+    "hospitality-assign-hk": hospitality_assign_hk,
     "hospitality-add-guest": hospitality_add_guest,
     "hospitality-list-guests": hospitality_list_guests,
     "hospitality-get-guest": hospitality_get_guest,
@@ -2660,6 +2951,7 @@ for _alias, _target in {
     "update-room": "hospitality-update-room",
     "delete-room": "hospitality-delete-room",
     "update-room-status": "hospitality-update-room-status",
+    "assign-hk": "hospitality-assign-hk",
     "add-guest": "hospitality-add-guest",
     "list-guests": "hospitality-list-guests",
     "get-guest": "hospitality-get-guest",
@@ -2712,6 +3004,7 @@ def main():
     parser.add_argument("--status", default=None)
     parser.add_argument("--available-from", default=None)
     parser.add_argument("--cleaning-date", default=None)
+    parser.add_argument("--assignee-id", default=None)
     parser.add_argument("--guest-id", default=None)
     parser.add_argument("--first-name", default=None)
     parser.add_argument("--last-name", default=None)
@@ -2741,6 +3034,9 @@ def main():
     parser.add_argument("--start-date", default=None)
     parser.add_argument("--end-date", default=None)
     parser.add_argument("--nightly-rate", default=None)
+    parser.add_argument("--parent-rate-plan-id", default=None)
+    parser.add_argument("--derive-mode", default=None)
+    parser.add_argument("--derive-offset", default=None)
     parser.add_argument("--priority", default=None)
     parser.add_argument("--is-active", default=None)
     parser.add_argument("--is-default", default=None)

@@ -50,6 +50,19 @@ def _init_hosp(conn) -> None:
     init_db(conn)
 
 
+def _ensure_night_audit_status_allows_exceptions(conn) -> None:
+    """Expand status CHECK so completed_with_exceptions is valid (Postgres live DBs)."""
+    try:
+        from hospitalityclaw.init_db import _migrate_night_audit_run_status_check
+        _migrate_night_audit_run_status_check(conn)
+        try:
+            conn.commit()
+        except Exception:
+            pass
+    except Exception:
+        log.exception("could not migrate night_audit_run status check")
+
+
 def _hq():
     """Import hospitality db_query helpers (after path ensure)."""
     _ensure_hosp_path()
@@ -914,6 +927,7 @@ async def run_night_audit_for_hotel(
             email_results = await _email_report(summary, recipients)
         summary["email"] = email_results
 
+        _ensure_night_audit_status_allows_exceptions(conn)
         conn.execute(
             """UPDATE hospitalityclaw_night_audit_run
                SET status = ?, summary_json = ?, completed_at = ?

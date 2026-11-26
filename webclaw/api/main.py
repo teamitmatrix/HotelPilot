@@ -53,6 +53,25 @@ from routes.channels import router as channels_router
 from routes.revenue import router as revenue_router
 from routes.analytics import router as analytics_router
 from routes.inventory import router as inventory_router
+from routes.upsells import router as upsells_router
+from routes.work_orders import router as work_orders_router
+from routes.booking_engine import public_router as booking_engine_public_router
+from routes.booking_engine import staff_router as booking_engine_staff_router
+from routes.promotions import router as promotions_router
+from routes.group_blocks import router as group_blocks_router
+from routes.master_folios import router as master_folios_router
+from routes.guest_crm import router as guest_crm_router
+from routes.guest_messaging import router as guest_messaging_router
+from routes.guest_messaging import webhook_router as messaging_webhook_router
+from routes.pos_posting import router as pos_posting_router
+from routes.ops_mobile import router as ops_mobile_router
+from routes.pricing_recommendations import router as pricing_recommendations_router
+from routes.competitor_rates import router as competitor_rates_router
+from routes.venues import router as venues_router
+from routes.saved_reports import router as saved_reports_router
+from routes.reputation import router as reputation_router
+from routes.guest_documents import router as guest_documents_router
+from routes.work_orders import maint_router as maintenance_cmms_router
 from middleware.audit import audit_middleware
 from middleware.request_id import request_id_middleware
 from middleware.tenant import tenant_middleware
@@ -75,6 +94,7 @@ AUTH_EXEMPT_PREFIXES = (
     "/api/v1/webhooks/",
     "/api/v1/billing/config",
     "/api/v1/guest/",
+    "/api/v1/public/book/",
     "/api/v1/integrations/ota/webhook",
     "/api/v1/scim/",
     "/api/v1/admin/public/",
@@ -133,11 +153,17 @@ async def _lifespan(app: FastAPI):
         stop_yield_scheduler,
         start_ops_scheduler,
         stop_ops_scheduler,
+        start_manager_flash_scheduler,
+        stop_manager_flash_scheduler,
+        start_saved_report_scheduler,
+        stop_saved_report_scheduler,
     )
     start_scheduler()
     start_night_audit_scheduler()
     start_yield_scheduler()
     start_ops_scheduler()
+    start_manager_flash_scheduler()
+    start_saved_report_scheduler()
     try:
         yield
     finally:
@@ -145,6 +171,8 @@ async def _lifespan(app: FastAPI):
         await stop_night_audit_scheduler()
         await stop_yield_scheduler()
         await stop_ops_scheduler()
+        await stop_manager_flash_scheduler()
+        await stop_saved_report_scheduler()
 
 
 app = FastAPI(title="HotelPilot API", version="0.4.0", lifespan=_lifespan)
@@ -236,6 +264,25 @@ app.include_router(channels_router)
 app.include_router(revenue_router)
 app.include_router(analytics_router)
 app.include_router(inventory_router)
+app.include_router(upsells_router)
+app.include_router(work_orders_router)
+app.include_router(maintenance_cmms_router)
+app.include_router(guest_documents_router)
+app.include_router(booking_engine_public_router)
+app.include_router(booking_engine_staff_router)
+app.include_router(promotions_router)
+app.include_router(group_blocks_router)
+app.include_router(master_folios_router)
+app.include_router(guest_crm_router)
+app.include_router(guest_messaging_router)
+app.include_router(messaging_webhook_router)
+app.include_router(pos_posting_router)
+app.include_router(ops_mobile_router)
+app.include_router(pricing_recommendations_router)
+app.include_router(competitor_rates_router)
+app.include_router(venues_router)
+app.include_router(saved_reports_router)
+app.include_router(reputation_router)
 app.include_router(skills_router)
 
 

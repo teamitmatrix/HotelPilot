@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -40,6 +41,7 @@ import {
   getSubscriptionStatus,
 } from "@/lib/billing-api";
 import { HotelNotificationsPanel } from "@/components/hotel/hotel-notifications-panel";
+import { HotelUpsellsPanel } from "@/components/hotel/hotel-upsells-panel";
 import { ChannelManagerPanel } from "@/components/hotel/channel-manager-panel";
 import { Loader2 } from "lucide-react";
 
@@ -107,6 +109,8 @@ export default function HotelSettingsPage() {
     no_show_fee_nights: "1",
     no_show_fee_percent: "",
     no_show_fee_fixed: "",
+    daily_flash_enabled: "0",
+    daily_flash_hour: "7",
   });
   const [payments, setPayments] = useState({
     payment_gateway: "none",
@@ -139,6 +143,8 @@ export default function HotelSettingsPage() {
       no_show_fee_nights: settings.no_show_fee_nights || "1",
       no_show_fee_percent: settings.no_show_fee_percent || "",
       no_show_fee_fixed: settings.no_show_fee_fixed || "",
+      daily_flash_enabled: settings.daily_flash_enabled || "0",
+      daily_flash_hour: settings.daily_flash_hour || "7",
     });
     setPayments({
       payment_gateway: settings.payment_gateway || "none",
@@ -270,7 +276,9 @@ export default function HotelSettingsPage() {
                   <TabsTrigger value="policies">Policies</TabsTrigger>
                   <TabsTrigger value="payments">Payments</TabsTrigger>
                   <TabsTrigger value="notifications">Notifications</TabsTrigger>
+                  <TabsTrigger value="upsells">Upsells</TabsTrigger>
                   <TabsTrigger value="channels">Channels</TabsTrigger>
+                  <TabsTrigger value="documents">Guest docs</TabsTrigger>
                 </>
               )}
             </TabsList>
@@ -441,6 +449,46 @@ export default function HotelSettingsPage() {
                         }
                         placeholder="Overrides nights / percent"
                       />
+                    </div>
+                  </div>
+                  <div className="space-y-3 border-t pt-4">
+                    <div>
+                      <h3 className="text-sm font-medium">Daily manager flash email</h3>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Emails owners a short occupancy / ADR / RevPAR flash after the hour below
+                        (hotel local time). Requires email credentials under SuperAdmin → Integrations.
+                      </p>
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div>
+                        <Label>Enable daily flash</Label>
+                        <Select
+                          value={policies.daily_flash_enabled}
+                          onValueChange={(v) =>
+                            setPolicies((p) => ({ ...p, daily_flash_enabled: v }))
+                          }
+                        >
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="0">Off</SelectItem>
+                            <SelectItem value="1">On</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <Label>Flash hour (hotel local)</Label>
+                        <Input
+                          type="number"
+                          min={0}
+                          max={23}
+                          value={policies.daily_flash_hour}
+                          onChange={(e) =>
+                            setPolicies((p) => ({ ...p, daily_flash_hour: e.target.value }))
+                          }
+                        />
+                      </div>
                     </div>
                   </div>
                   <Button
@@ -643,8 +691,31 @@ export default function HotelSettingsPage() {
               <HotelNotificationsPanel />
             </TabsContent>
 
+            <TabsContent value="upsells" className="mt-4">
+              {hotel?.id ? (
+                <HotelUpsellsPanel hotelId={hotel.id} />
+              ) : (
+                <p className="text-sm text-muted-foreground">No hotel found.</p>
+              )}
+            </TabsContent>
+
             <TabsContent value="channels" className="mt-4">
               <ChannelManagerPanel />
+            </TabsContent>
+            <TabsContent value="documents" className="mt-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Guest documents</CardTitle>
+                  <CardDescription>
+                    Multi-currency FX rates and multi-language folio / registration card templates.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Button asChild>
+                    <Link href="/app/hotel/settings/guest-documents">Open guest documents</Link>
+                  </Button>
+                </CardContent>
+              </Card>
             </TabsContent>
           </Tabs>
         )}

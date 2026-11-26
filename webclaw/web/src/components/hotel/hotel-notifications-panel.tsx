@@ -13,6 +13,8 @@ import { useToast } from "@/components/toast-provider";
 import {
   getNotificationLogs,
   getNotificationSettings,
+  runPreArrivalJob,
+  runReviewRequestJob,
   saveNotificationSettings,
   type NotificationSettings,
   type TriggerConfig,
@@ -24,6 +26,7 @@ const TRIGGER_KEYS = [
   "booking_confirmation",
   "pre_arrival",
   "folio_receipt",
+  "review_request",
 ] as const;
 
 type TriggerKey = (typeof TRIGGER_KEYS)[number];
@@ -110,6 +113,32 @@ function TriggerEditor({
           />
         </div>
 
+        {meta.key === "review_request" ? (
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label>Review URL</Label>
+              <Input
+                value={value.review_url || ""}
+                disabled={!value.enabled}
+                placeholder="https://g.page/r/…"
+                onChange={(e) => onChange({ ...value, review_url: e.target.value })}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label>Delay hours after checkout</Label>
+              <Input
+                type="number"
+                min={0}
+                value={value.delay_hours ?? 24}
+                disabled={!value.enabled}
+                onChange={(e) =>
+                  onChange({ ...value, delay_hours: Number(e.target.value) || 0 })
+                }
+              />
+            </div>
+          </div>
+        ) : null}
+
         <div className="space-y-1.5">
           <Label>Email subject</Label>
           <Input
@@ -167,6 +196,8 @@ export function HotelNotificationsPanel() {
 
   const [draft, setDraft] = useState<NotificationSettings | null>(null);
   const [saving, setSaving] = useState(false);
+  const [runningPreArrival, setRunningPreArrival] = useState(false);
+  const [runningReviews, setRunningReviews] = useState(false);
 
   useEffect(() => {
     if (settingsQ.data?.settings) {
@@ -189,6 +220,48 @@ export function HotelNotificationsPanel() {
       });
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function runReviews() {
+    setRunningReviews(true);
+    try {
+      const result = await runReviewRequestJob();
+      const total = Number(result?.candidates ?? 0);
+      await queryClient.invalidateQueries({ queryKey: ["hotel-notification-logs"] });
+      showToast({
+        type: "success",
+        message: `Review requests: ${total} candidate(s) processed`,
+      });
+    } catch (err) {
+      showToast({
+        type: "error",
+        message: err instanceof Error ? err.message : "Review job failed",
+      });
+    } finally {
+      setRunningReviews(false);
+    }
+  }
+
+  async function runPreArrival() {
+    setRunningPreArrival(true);
+    try {
+      const result = await runPreArrivalJob();
+      const total = Number(result?.candidates ?? 0);
+      const results = Array.isArray(result?.results) ? result.results : [];
+      const sent = results.filter((r: { error?: string }) => !r?.error).length;
+      await queryClient.invalidateQueries({ queryKey: ["hotel-notification-logs"] });
+      showToast({
+        type: "success",
+        message: `Pre-arrival job finished — ${sent}/${total} processed`,
+      });
+    } catch (err) {
+      showToast({
+        type: "error",
+        message: err instanceof Error ? err.message : "Pre-arrival job failed",
+      });
+    } finally {
+      setRunningPreArrival(false);
     }
   }
 
@@ -232,6 +305,16 @@ export function HotelNotificationsPanel() {
       </Card>
 
       {TRIGGER_KEYS.map((key) => {
+        const fallbackConfig: TriggerConfig = {
+          enabled: false,
+          channels: { email: true, sms: false, whatsapp: false },
+          email_subject: "",
+          email_body: "",
+          sms_body: "",
+          whatsapp_body: "",
+          review_url: "",
+          delay_hours: 24,
+        };
         const meta =
           byKey[key] ||
           ({
@@ -239,20 +322,38 @@ export function HotelNotificationsPanel() {
             label: key.replace(/_/g, " "),
             description: "",
             placeholders: [],
-            config: draft[key],
+            config: draft[key as TriggerKey] || fallbackConfig,
           } as TriggerMeta);
         return (
           <TriggerEditor
             key={key}
             meta={meta}
-            value={draft[key as TriggerKey]}
+            value={draft[key as TriggerKey] || fallbackConfig}
             providers={providers}
             onChange={(next) => setDraft((d) => (d ? { ...d, [key]: next } : d))}
           />
         );
       })}
 
-      <div className="flex justify-end">
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={runPreArrival}
+          disabled={runningPreArrival}
+        >
+          {runningPreArrival ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+          Run pre-arrival now
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={runReviews}
+          disabled={runningReviews}
+        >
+          {runningReviews ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+          Run review requests now
+        </Button>
         <Button onClick={save} disabled={saving}>
           {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
           Save notification settings

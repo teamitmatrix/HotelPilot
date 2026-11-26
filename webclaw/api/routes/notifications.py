@@ -9,7 +9,7 @@ from auth.deps import get_current_user, require_hotel_tenant
 from notifications import channels
 from notifications.defaults import TRIGGER_META, TRIGGERS, merge_notification_settings
 from notifications.engine import dispatch_trigger
-from notifications.scheduler import run_pre_arrival_once
+from notifications.scheduler import run_pre_arrival_once, run_review_requests_once
 from notifications.store import list_recent_logs, load_hotel_notification_settings, save_hotel_notification_settings
 from rbac import require_permission
 from tenant import TenantContext
@@ -146,6 +146,23 @@ async def run_pre_arrival(
     """Run the 24h pre-arrival job (hotel staff or SuperAdmin)."""
     # SuperAdmin may run globally; hotel users only process their tenant via engine filters
     summary = await run_pre_arrival_once()
+    if not ctx.is_superadmin and ctx.isolation_id:
+        tid = ctx.isolation_id
+        summary["results"] = [
+            r for r in summary.get("results") or [] if r.get("tenant_id") == tid
+        ]
+        summary["candidates"] = len(summary["results"])
+    return summary
+
+
+@router.post("/run-review-requests")
+@require_permission("hotel.manage")
+async def run_review_requests(
+    request: Request,
+    ctx: TenantContext = Depends(get_current_user),
+):
+    """Run post-checkout review-request job."""
+    summary = await run_review_requests_once()
     if not ctx.is_superadmin and ctx.isolation_id:
         tid = ctx.isolation_id
         summary["results"] = [

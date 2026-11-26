@@ -62,6 +62,8 @@ export function HousekeepingTaskList({
   filter,
   onFilterChange,
   onUpdateStatus,
+  onAssignAttendant,
+  currentUserId,
   pendingRoomId,
   onRefresh,
   isRefreshing,
@@ -70,6 +72,8 @@ export function HousekeepingTaskList({
   filter: HousekeepingFilter;
   onFilterChange: (value: HousekeepingFilter) => void;
   onUpdateStatus: (room: HotelRoom, update: RoomStatusUpdate) => void;
+  onAssignAttendant?: (room: HotelRoom, assigneeId: string | null) => void;
+  currentUserId?: string | null;
   pendingRoomId?: string | null;
   onRefresh?: () => void;
   isRefreshing?: boolean;
@@ -116,6 +120,10 @@ export function HousekeepingTaskList({
     })
     .slice()
     .sort((a, b) => {
+      const floorCmp = String(a.floor || "zzz").localeCompare(String(b.floor || "zzz"), undefined, {
+        numeric: true,
+      });
+      if (floorCmp !== 0) return floorCmp;
       const rank = (s: RoomStatus) =>
         s === "dirty" ? 0 : s === "out_of_order" ? 1 : s === "vacant" ? 2 : 3;
       const d = rank(a.status) - rank(b.status);
@@ -124,6 +132,19 @@ export function HousekeepingTaskList({
         numeric: true,
       });
     });
+
+  const floors = useMemo(() => {
+    const map = new Map<string, HotelRoom[]>();
+    for (const room of visible) {
+      const key = room.floor?.trim() ? String(room.floor) : "Unassigned";
+      const list = map.get(key) || [];
+      list.push(room);
+      map.set(key, list);
+    }
+    return Array.from(map.entries()).sort(([a], [b]) =>
+      a === "Unassigned" ? 1 : b === "Unassigned" ? -1 : a.localeCompare(b, undefined, { numeric: true }),
+    );
+  }, [visible]);
 
   const schedulePreview = useMemo(() => {
     if (!scheduleDate) return null;
@@ -231,192 +252,226 @@ export function HousekeepingTaskList({
 
       {visible.length === 0 ? (
         <p className="rounded-xl border border-dashed py-10 text-center text-sm text-muted-foreground">
-          No rooms in this queue.
+          No rooms in this view.
         </p>
       ) : (
-        <ul className="flex flex-col gap-2.5 md:grid md:grid-cols-2 md:gap-3 xl:grid-cols-3">
-          {visible.map((room) => {
-            const primary = housekeepingPrimaryAction(room.status);
-            const busy = pendingRoomId === room.id;
-            const canAct = room.status !== "occupied";
-            const inProgress = inProgressIds.has(room.id);
-            const showDirty =
-              room.status !== "dirty" && primary?.status !== "dirty" && canAct;
-            const showMaint =
-              room.status !== "out_of_order" &&
-              primary?.status !== "maintenance" &&
-              canAct;
+        <div className="space-y-5">
+          {floors.map(([floorLabel, floorRooms]) => (
+            <section key={floorLabel} className="space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold tracking-tight">
+                  Floor {floorLabel}
+                </h3>
+                <span className="text-xs text-muted-foreground tabular-nums">
+                  {floorRooms.length} room{floorRooms.length === 1 ? "" : "s"}
+                </span>
+              </div>
+              <ul className="flex flex-col gap-2.5 md:grid md:grid-cols-2 md:gap-3 xl:grid-cols-3">
+                {floorRooms.map((room) => {
+                  const primary = housekeepingPrimaryAction(room.status);
+                  const busy = pendingRoomId === room.id;
+                  const canAct = room.status !== "occupied";
+                  const inProgress = inProgressIds.has(room.id);
+                  const showDirty =
+                    room.status !== "dirty" && primary?.status !== "dirty" && canAct;
+                  const showMaint =
+                    room.status !== "out_of_order" &&
+                    primary?.status !== "maintenance" &&
+                    canAct;
+                  const assignedToMe =
+                    Boolean(currentUserId) && room.hk_assignee_id === currentUserId;
 
-            return (
-              <li key={room.id}>
-                <article
-                  role="button"
-                  tabIndex={0}
-                  className={cn(
-                    "rounded-xl border-2 bg-card p-3 shadow-sm transition-colors md:p-4",
-                    HOUSEKEEPING_CARD_RING[room.status],
-                    "cursor-pointer md:cursor-default",
-                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  )}
-                  onClick={() => {
-                    if (window.matchMedia("(max-width: 767px)").matches) {
-                      setSheetRoom(room);
-                    }
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      if (window.matchMedia("(max-width: 767px)").matches) {
-                        e.preventDefault();
-                        setSheetRoom(room);
-                      }
-                    }
-                  }}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex min-w-0 items-start gap-2">
-                      <BedDouble className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                          <span className="text-xl font-bold tracking-tight">
-                            {room.room_number}
-                          </span>
-                          {room.floor ? (
-                            <span className="text-xs font-medium text-muted-foreground">
-                              Fl {room.floor}
-                            </span>
-                          ) : null}
-                        </div>
-                        <p className="truncate text-sm text-muted-foreground">
-                          {room.room_type_name || "Room"}
-                        </p>
-                        {inProgress ? (
-                          <p className="text-xs font-medium text-blue-600 dark:text-blue-400">
-                            Cleaning in progress
-                          </p>
-                        ) : null}
-                        {room.available_from && room.status === "dirty" ? (
-                          <p className="text-[11px] text-muted-foreground md:text-xs">
-                            Bookable from {room.available_from}
-                          </p>
-                        ) : room.status === "out_of_order" ? (
-                          <p className="text-[11px] text-muted-foreground md:text-xs">
-                            Unavailable until back in service
-                          </p>
-                        ) : null}
-                      </div>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-1">
-                      <Badge
-                        className={cn("text-xs", HOUSEKEEPING_STATUS_BADGE[room.status])}
-                        variant="secondary"
-                      >
-                        {badgeLabel(room.status)}
-                      </Badge>
-                      <ChevronRight className="h-5 w-5 text-muted-foreground md:hidden" />
-                    </div>
-                  </div>
-
-                  {room.status === "occupied" ? (
-                    <p className="mt-2 text-sm text-muted-foreground">
-                      Guest in house — unlocks after checkout.
-                    </p>
-                  ) : null}
-
-                  {canAct ? (
-                    <div
-                      className="mt-3 flex flex-col gap-2"
-                      onClick={(e) => e.stopPropagation()}
-                      onKeyDown={(e) => e.stopPropagation()}
-                    >
-                      {primary ? (
-                        <Button
-                          type="button"
-                          size="lg"
-                          className={cn(touchBtn, "h-12 w-full gap-2 text-base")}
-                          disabled={busy}
-                          onClick={() => {
-                            if (primary.status === "dirty") {
-                              openCleaningSchedule(room);
-                            } else {
-                              handleInProgressChange(room.id, false);
-                              onUpdateStatus(room, { status: primary.status });
-                            }
-                          }}
-                        >
-                          {busy ? (
-                            <Loader2 className="h-5 w-5 animate-spin" />
-                          ) : primary.status === "clean" ? (
-                            <CheckCircle2 className="h-5 w-5" />
-                          ) : null}
-                          {primaryShortLabel(primary.status, primary.label)}
-                        </Button>
-                      ) : null}
-
-                      <div
+                  return (
+                    <li key={room.id}>
+                      <article
+                        role="button"
+                        tabIndex={0}
                         className={cn(
-                          "grid gap-2",
-                          showDirty && showMaint
-                            ? "grid-cols-2"
-                            : showDirty || showMaint
-                              ? "grid-cols-1"
-                              : "hidden",
+                          "rounded-xl border-2 bg-card p-3 shadow-sm transition-colors md:p-4",
+                          HOUSEKEEPING_CARD_RING[room.status],
+                          "cursor-pointer md:cursor-default",
+                          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                         )}
+                        onClick={() => {
+                          if (window.matchMedia("(max-width: 767px)").matches) {
+                            setSheetRoom(room);
+                          }
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            if (window.matchMedia("(max-width: 767px)").matches) {
+                              e.preventDefault();
+                              setSheetRoom(room);
+                            }
+                          }
+                        }}
                       >
-                        {room.status === "dirty" ? (
-                          <Button
-                            type="button"
-                            size="lg"
-                            variant={inProgress ? "secondary" : "outline"}
-                            className={cn(touchBtn, "h-12 gap-1.5")}
-                            disabled={busy}
-                            onClick={() => handleInProgressChange(room.id, !inProgress)}
-                          >
-                            <PlayCircle className="h-5 w-5" />
-                            {inProgress ? "In progress" : "Start"}
-                          </Button>
-                        ) : null}
-                        {showDirty ? (
-                          <Button
-                            type="button"
-                            size="lg"
-                            variant="outline"
-                            className={cn(touchBtn, "h-12 gap-1.5")}
-                            disabled={busy}
-                            onClick={() => openCleaningSchedule(room)}
-                          >
-                            Inspect / Dirty
-                          </Button>
-                        ) : null}
-                        {showMaint ? (
-                          <Button
-                            type="button"
-                            size="lg"
-                            variant="outline"
-                            className={cn(touchBtn, "h-12 gap-1.5")}
-                            disabled={busy}
-                            onClick={() => onUpdateStatus(room, { status: "maintenance" })}
-                          >
-                            <Wrench className="h-5 w-5" />
-                            Maint.
-                          </Button>
-                        ) : null}
-                      </div>
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex min-w-0 items-start gap-2">
+                            <BedDouble className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                                <span className="text-xl font-bold tracking-tight">
+                                  {room.room_number}
+                                </span>
+                              </div>
+                              <p className="truncate text-sm text-muted-foreground">
+                                {room.room_type_name || "Room"}
+                              </p>
+                              {room.hk_assignee_id ? (
+                                <p className="text-xs font-medium text-muted-foreground">
+                                  {assignedToMe ? "Assigned to you" : "Assigned"}
+                                </p>
+                              ) : null}
+                              {inProgress ? (
+                                <p className="text-xs font-medium text-blue-600 dark:text-blue-400">
+                                  Cleaning in progress
+                                </p>
+                              ) : null}
+                              {room.available_from && room.status === "dirty" ? (
+                                <p className="text-[11px] text-muted-foreground md:text-xs">
+                                  Bookable from {room.available_from}
+                                </p>
+                              ) : room.status === "out_of_order" ? (
+                                <p className="text-[11px] text-muted-foreground md:text-xs">
+                                  Unavailable until back in service
+                                </p>
+                              ) : null}
+                            </div>
+                          </div>
+                          <div className="flex shrink-0 items-center gap-1">
+                            <Badge
+                              className={cn("text-xs", HOUSEKEEPING_STATUS_BADGE[room.status])}
+                              variant="secondary"
+                            >
+                              {badgeLabel(room.status)}
+                            </Badge>
+                            <ChevronRight className="h-5 w-5 text-muted-foreground md:hidden" />
+                          </div>
+                        </div>
 
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        className="hidden h-11 w-full md:inline-flex"
-                        onClick={() => setSheetRoom(room)}
-                      >
-                        Open details & notes
-                      </Button>
-                    </div>
-                  ) : null}
-                </article>
-              </li>
-            );
-          })}
-        </ul>
+                        {room.status === "occupied" ? (
+                          <p className="mt-2 text-sm text-muted-foreground">
+                            Guest in house — unlocks after checkout.
+                          </p>
+                        ) : null}
+
+                        {canAct ? (
+                          <div
+                            className="mt-3 flex flex-col gap-2"
+                            onClick={(e) => e.stopPropagation()}
+                            onKeyDown={(e) => e.stopPropagation()}
+                          >
+                            {primary ? (
+                              <Button
+                                type="button"
+                                size="lg"
+                                className={cn(touchBtn, "h-12 w-full gap-2 text-base")}
+                                disabled={busy}
+                                onClick={() => {
+                                  if (primary.status === "dirty") {
+                                    openCleaningSchedule(room);
+                                  } else {
+                                    handleInProgressChange(room.id, false);
+                                    onUpdateStatus(room, { status: primary.status });
+                                  }
+                                }}
+                              >
+                                {busy ? (
+                                  <Loader2 className="h-5 w-5 animate-spin" />
+                                ) : primary.status === "clean" ? (
+                                  <CheckCircle2 className="h-5 w-5" />
+                                ) : null}
+                                {primaryShortLabel(primary.status, primary.label)}
+                              </Button>
+                            ) : null}
+
+                            {onAssignAttendant && room.status === "dirty" ? (
+                              <Button
+                                type="button"
+                                size="lg"
+                                variant="outline"
+                                className={cn(touchBtn, "h-11")}
+                                disabled={busy || !currentUserId}
+                                onClick={() =>
+                                  onAssignAttendant(
+                                    room,
+                                    assignedToMe ? null : currentUserId || null,
+                                  )
+                                }
+                              >
+                                {assignedToMe ? "Unassign me" : "Assign to me"}
+                              </Button>
+                            ) : null}
+
+                            <div
+                              className={cn(
+                                "grid gap-2",
+                                showDirty && showMaint
+                                  ? "grid-cols-2"
+                                  : showDirty || showMaint
+                                    ? "grid-cols-1"
+                                    : "hidden",
+                              )}
+                            >
+                              {room.status === "dirty" ? (
+                                <Button
+                                  type="button"
+                                  size="lg"
+                                  variant={inProgress ? "secondary" : "outline"}
+                                  className={cn(touchBtn, "h-12 gap-1.5")}
+                                  disabled={busy}
+                                  onClick={() => handleInProgressChange(room.id, !inProgress)}
+                                >
+                                  <PlayCircle className="h-5 w-5" />
+                                  {inProgress ? "In progress" : "Start"}
+                                </Button>
+                              ) : null}
+                              {showDirty ? (
+                                <Button
+                                  type="button"
+                                  size="lg"
+                                  variant="outline"
+                                  className={cn(touchBtn, "h-12 gap-1.5")}
+                                  disabled={busy}
+                                  onClick={() => openCleaningSchedule(room)}
+                                >
+                                  Inspect / Dirty
+                                </Button>
+                              ) : null}
+                              {showMaint ? (
+                                <Button
+                                  type="button"
+                                  size="lg"
+                                  variant="outline"
+                                  className={cn(touchBtn, "h-12 gap-1.5")}
+                                  disabled={busy}
+                                  onClick={() => onUpdateStatus(room, { status: "maintenance" })}
+                                >
+                                  <Wrench className="h-5 w-5" />
+                                  Maint.
+                                </Button>
+                              ) : null}
+                            </div>
+
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              className="hidden h-11 w-full md:inline-flex"
+                              onClick={() => setSheetRoom(room)}
+                            >
+                              Open details & notes
+                            </Button>
+                          </div>
+                        ) : null}
+                      </article>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
+        </div>
       )}
 
       <HousekeepingRoomSheet

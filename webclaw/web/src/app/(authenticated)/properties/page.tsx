@@ -666,8 +666,8 @@ export default function PropertiesPage() {
           <DialogHeader>
             <DialogTitle>Delete Tenant</DialogTitle>
             <DialogDescription>
-              Permanently mark <strong>{deleteTarget?.hotel_name}</strong> as cancelled and
-              disable all staff accounts. This cannot be undone from the console.
+              Permanently delete <strong>{deleteTarget?.hotel_name}</strong>, disable staff
+              accounts, and remove the hotel from this list. This cannot be undone.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

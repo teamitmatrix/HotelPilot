@@ -145,6 +145,30 @@ export async function requestGuestCheckout(token: string) {
   });
 }
 
+export type GuestUpsellOffer = {
+  id: string;
+  kind: string;
+  title: string;
+  description?: string;
+  amount: string;
+  currency?: string | null;
+};
+
+export async function fetchGuestUpsells(token: string) {
+  const data = await guestFetch(token, "/upsells");
+  return {
+    offers: (data.offers as GuestUpsellOffer[]) || [],
+    currency: String(data.currency || "USD"),
+  };
+}
+
+export async function acceptGuestUpsell(token: string, offerId: string) {
+  return guestFetch(token, "/upsells/accept", {
+    method: "POST",
+    body: JSON.stringify({ offer_id: offerId }),
+  });
+}
+
 export function guestDocumentUrl(token: string, docId: string) {
   return `${API_BASE}/guest/${encodeURIComponent(token)}/documents/${encodeURIComponent(docId)}`;
 }

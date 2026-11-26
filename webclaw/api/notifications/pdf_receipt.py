@@ -26,17 +26,21 @@ def build_folio_pdf(
     charges: list[dict[str, Any]],
     total_amount: str,
     balance: str,
+    locale_title: str | None = None,
+    locale_labels: dict[str, str] | None = None,
+    fx_line: dict[str, Any] | None = None,
 ) -> bytes:
     """Build a minimal single-page PDF without third-party libraries."""
+    L = locale_labels or {}
     lines: list[str] = []
-    lines.append(f"{hotel_name} — Folio Receipt")
+    lines.append(f"{hotel_name} — {locale_title or L.get('folio_title') or 'Folio Receipt'}")
     lines.append("")
-    lines.append(f"Guest: {guest_name}")
-    lines.append(f"Confirmation: {confirmation_code}")
-    lines.append(f"Folio: {folio_id}")
-    lines.append(f"Stay: {checkin_date} → {checkout_date}")
+    lines.append(f"{L.get('guest') or 'Guest'}: {guest_name}")
+    lines.append(f"{L.get('confirmation') or 'Confirmation'}: {confirmation_code}")
+    lines.append(f"{L.get('folio') or 'Folio'}: {folio_id}")
+    lines.append(f"{L.get('stay') or 'Stay'}: {checkin_date} → {checkout_date}")
     lines.append("")
-    lines.append("Itemized charges")
+    lines.append(L.get("charges") or "Itemized charges")
     lines.append("-" * 56)
     for c in charges:
         desc = str(c.get("description") or c.get("charge_type") or "Charge")[:36]
@@ -51,10 +55,16 @@ def build_folio_pdf(
             signed = amt
         lines.append(f"{pdate}  {desc:<36} {signed:>10} {currency}")
     lines.append("-" * 56)
-    lines.append(f"Total charged: {total_amount} {currency}")
-    lines.append(f"Balance due:   {balance} {currency}")
+    lines.append(f"{L.get('total') or 'Total charged'}: {total_amount} {currency}")
+    lines.append(f"{L.get('balance') or 'Balance due'}:   {balance} {currency}")
+    if fx_line:
+        disp = fx_line.get("display_currency") or ""
+        lines.append(
+            f"{L.get('display_currency') or 'Display currency'} ({disp} @ {fx_line.get('rate')}): "
+            f"{fx_line.get('total')} / bal {fx_line.get('balance')}"
+        )
     lines.append("")
-    lines.append("Thank you for your stay.")
+    lines.append(L.get("thanks") or "Thank you for your stay.")
 
     # PDF content stream — Helvetica, top-down text
     y = 780

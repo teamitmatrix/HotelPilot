@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -24,6 +24,7 @@ import {
   type ChannelConnection,
 } from "@/lib/channel-api";
 import { ChannelOnboardingWizard } from "@/components/hotel/channel-onboarding-wizard";
+import { cn } from "@/lib/utils";
 import { Loader2, RotateCcw, Sparkles } from "lucide-react";
 
 function statusVariant(status: string): "default" | "secondary" | "outline" {
@@ -75,16 +76,31 @@ export function ChannelManagerPanel() {
   });
   const [busy, setBusy] = useState(false);
   const [showWizard, setShowWizard] = useState(false);
+  const [editingOta, setEditingOta] = useState<string | null>(null);
+  const [formFlash, setFormFlash] = useState(false);
+  const connectFormRef = useRef<HTMLDivElement | null>(null);
 
   function fillFrom(connection: ChannelConnection) {
+    setShowWizard(false);
+    setEditingOta(connection.ota);
     setForm({
       ota: connection.ota,
-      provider: connection.provider,
-      property_external_id: connection.property_external_id,
-      api_base_url: connection.api_base_url,
+      provider: connection.provider || "channex",
+      property_external_id: connection.property_external_id || "",
+      api_base_url: connection.api_base_url || "",
       api_key: "",
       webhook_secret: "",
       commission_percent: String(connection.commission_percent ?? 15),
+    });
+    setFormFlash(true);
+    window.setTimeout(() => setFormFlash(false), 1200);
+    // Defer scroll until form state paints
+    window.requestAnimationFrame(() => {
+      connectFormRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    showToast({
+      type: "success",
+      message: `Editing ${connection.ota_label || connection.ota} — update fields below, then Save`,
     });
   }
 
@@ -104,6 +120,7 @@ export function ChannelManagerPanel() {
       if (form.api_key) body.api_key = form.api_key;
       if (form.webhook_secret) body.webhook_secret = form.webhook_secret;
       await saveChannelConnection(body);
+      setEditingOta(null);
       showToast({ type: "success", message: "Channel connection saved" });
       await queryClient.invalidateQueries({ queryKey: ["hotel-channels"] });
     } catch (err) {
@@ -273,7 +290,12 @@ export function ChannelManagerPanel() {
                 ) : null}
                 <div className="flex flex-wrap gap-2 pt-2">
                   {connection ? (
-                    <Button variant="outline" size="sm" onClick={() => fillFrom(connection)}>
+                    <Button
+                      type="button"
+                      variant={editingOta === connection.ota ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => fillFrom(connection)}
+                    >
                       Edit
                     </Button>
                   ) : null}
@@ -295,9 +317,20 @@ export function ChannelManagerPanel() {
         })}
       </div>
 
+      <div
+        ref={connectFormRef}
+        className={cn(
+          "scroll-mt-24 rounded-xl transition-shadow",
+          formFlash ? "ring-2 ring-primary shadow-md" : null,
+        )}
+      >
       <Card>
         <CardHeader>
-          <CardTitle>Connect a channel</CardTitle>
+          <CardTitle>
+            {editingOta
+              ? `Edit ${(data?.otas || []).find((o) => o.code === editingOta)?.label || editingOta}`
+              : "Connect a channel"}
+          </CardTitle>
           <CardDescription>
             Channex uses <code>user-api-key</code>. SiteMinder uses a Bearer token against your
             gateway URL. Leave secrets blank to keep the saved values.
@@ -306,7 +339,13 @@ export function ChannelManagerPanel() {
         <CardContent className="grid gap-4 sm:grid-cols-2">
           <div>
             <Label>OTA</Label>
-            <Select value={form.ota} onValueChange={(ota) => setForm((f) => ({ ...f, ota }))}>
+            <Select
+              value={form.ota}
+              onValueChange={(ota) => {
+                setForm((f) => ({ ...f, ota }));
+                setEditingOta(ota);
+              }}
+            >
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
                 {(data?.otas || []).map((ota) => (
@@ -322,6 +361,7 @@ export function ChannelManagerPanel() {
               <SelectContent>
                 <SelectItem value="channex">Channex</SelectItem>
                 <SelectItem value="siteminder">SiteMinder</SelectItem>
+                <SelectItem value="gds">GDS (stub)</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -330,7 +370,7 @@ export function ChannelManagerPanel() {
             <Input
               value={form.property_external_id}
               onChange={(e) => setForm((f) => ({ ...f, property_external_id: e.target.value }))}
-              placeholder="Channex / SiteMinder property id"
+              placeholder="Channex / SiteMinder / GDS property id"
             />
           </div>
           <div>
@@ -338,7 +378,7 @@ export function ChannelManagerPanel() {
             <Input
               value={form.api_base_url}
               onChange={(e) => setForm((f) => ({ ...f, api_base_url: e.target.value }))}
-              placeholder="https://app.channex.io/api/v1"
+              placeholder={form.provider === "gds" ? "Optional — leave blank for GDS stub" : "https://app.channex.io/api/v1"}
             />
           </div>
           <div>
@@ -372,14 +412,36 @@ export function ChannelManagerPanel() {
           </div>
           <div className="sm:col-span-2 flex flex-wrap gap-2">
             <Button disabled={busy || !activeHotel} onClick={onSaveConnection}>
-              Save connection
+              {editingOta ? "Save changes" : "Save connection"}
             </Button>
+            {editingOta ? (
+              <Button
+                type="button"
+                variant="ghost"
+                disabled={busy}
+                onClick={() => {
+                  setEditingOta(null);
+                  setForm({
+                    ota: "booking_com",
+                    provider: "channex",
+                    property_external_id: "",
+                    api_base_url: "",
+                    api_key: "",
+                    webhook_secret: "",
+                    commission_percent: "15",
+                  });
+                }}
+              >
+                Cancel edit
+              </Button>
+            ) : null}
             <Button variant="outline" asChild>
               <a href="/app/hotel/inventory/allotments">Channel allotments</a>
             </Button>
           </div>
         </CardContent>
       </Card>
+      </div>
 
       <Card>
         <CardHeader>

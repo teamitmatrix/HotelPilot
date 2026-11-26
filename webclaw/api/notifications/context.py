@@ -182,6 +182,11 @@ def load_reservation_context(
             "payment_method": "",
             "reservation_status": str(_row_get(row, "status") or ""),
             "folio_status": str(_row_get(row, "folio_status") or ""),
+            "review_url": str(
+                (settings.get("notifications") or {}).get("review_request", {}).get("review_url")
+                if isinstance(settings.get("notifications"), dict)
+                else ""
+            ) or str(settings.get("review_url") or ""),
         }
     finally:
         skill_db.close()
@@ -215,15 +220,18 @@ def load_folio_charge_rows(tenant_id: str, folio_id: str) -> list[dict]:
 
 
 def find_pre_arrival_candidates(check_in_date: str) -> list[dict]:
-    """Reservations checking in on ``check_in_date`` still in reserved status."""
+    """Reservations checking in on ``check_in_date`` still awaiting arrival.
+
+    Includes ``reserved`` and ``pre_checked_in`` (portal completed, not yet in-house).
+    """
     skill_db = db.get_skill_db("erpclaw") or db.get_skill_db("hospitalityclaw")
     if not skill_db:
         return []
     try:
         rows = skill_db.execute(
-            """SELECT r.id AS reservation_id, r.tenant_id, r.check_in
+            """SELECT r.id AS reservation_id, r.tenant_id, r.check_in, r.status
                FROM hospitalityclaw_reservation r
-               WHERE r.status = 'reserved' AND r.check_in = ?""",
+               WHERE r.status IN ('reserved', 'pre_checked_in') AND r.check_in = ?""",
             (check_in_date,),
         ).fetchall()
         return [
@@ -231,6 +239,35 @@ def find_pre_arrival_candidates(check_in_date: str) -> list[dict]:
                 "reservation_id": _row_get(r, "reservation_id", 0),
                 "tenant_id": _row_get(r, "tenant_id", 1),
                 "check_in": _row_get(r, "check_in", 2),
+                "status": _row_get(r, "status", 3),
+            }
+            for r in rows
+        ]
+    except Exception:
+        return []
+    finally:
+        skill_db.close()
+
+
+def find_review_request_candidates(check_out_date: str) -> list[dict]:
+    """Checked-out stays whose calendar check-out matches ``check_out_date``."""
+    skill_db = db.get_skill_db("erpclaw") or db.get_skill_db("hospitalityclaw")
+    if not skill_db:
+        return []
+    try:
+        rows = skill_db.execute(
+            """SELECT r.id AS reservation_id, r.tenant_id, r.check_out, r.status, r.guest_id
+               FROM hospitalityclaw_reservation r
+               WHERE r.status = 'checked_out' AND r.check_out = ?""",
+            (check_out_date,),
+        ).fetchall()
+        return [
+            {
+                "reservation_id": _row_get(r, "reservation_id", 0),
+                "tenant_id": _row_get(r, "tenant_id", 1),
+                "check_out": _row_get(r, "check_out", 2),
+                "status": _row_get(r, "status", 3),
+                "guest_id": _row_get(r, "guest_id", 4),
             }
             for r in rows
         ]

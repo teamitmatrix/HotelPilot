@@ -146,17 +146,31 @@ def test_soft_cancel_retains_row_and_purge_removes(setup_dbs):
     assert gone is None
 
 
-def test_delete_api_soft_cancels(client, setup_dbs):
+def test_cancel_api_soft_cancels(client, setup_dbs):
     _seed_admin()
     tid = _seed_hotel(name="API Cancel")
     h = _login(client)
-    r = client.delete(f"/api/v1/admin/tenants/{tid}", headers=h)
+    r = client.post(f"/api/v1/admin/tenants/{tid}/cancel", headers=h)
     assert r.status_code == 200, r.text
     assert r.json()["tenant_status"] == "cancelled"
     assert "purge_after" in r.json()
     erp = db.get_skill_db("erpclaw")
     assert erp.execute("SELECT 1 FROM pms_tenant WHERE id = ?", (tid,)).fetchone()
     erp.close()
+
+
+def test_delete_api_removes_tenant(client, setup_dbs):
+    _seed_admin()
+    tid = _seed_hotel(name="API Delete")
+    h = _login(client)
+    r = client.delete(f"/api/v1/admin/tenants/{tid}", headers=h)
+    assert r.status_code == 200, r.text
+    assert r.json()["tenant_status"] == "deleted"
+    erp = db.get_skill_db("erpclaw")
+    assert erp.execute("SELECT 1 FROM pms_tenant WHERE id = ?", (tid,)).fetchone() is None
+    erp.close()
+    listed = client.get("/api/v1/admin/tenants", headers=h).json()["tenants"]
+    assert all(t["id"] != tid for t in listed)
 
 
 def test_resolve_lifecycle_phases():

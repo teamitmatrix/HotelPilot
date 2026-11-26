@@ -13,12 +13,15 @@ export type TriggerConfig = {
   email_body: string;
   sms_body: string;
   whatsapp_body: string;
+  review_url?: string;
+  delay_hours?: number;
 };
 
 export type NotificationSettings = {
   booking_confirmation: TriggerConfig;
   pre_arrival: TriggerConfig;
   folio_receipt: TriggerConfig;
+  review_request?: TriggerConfig;
 };
 
 export type TriggerMeta = {
@@ -66,4 +69,8 @@ export async function getNotificationLogs(limit = 30) {
 
 export async function runPreArrivalJob() {
   return fetchApi("/hotel/notifications/run-pre-arrival", { method: "POST", body: "{}" });
+}
+
+export async function runReviewRequestJob() {
+  return fetchApi("/hotel/notifications/run-review-requests", { method: "POST", body: "{}" });
 }

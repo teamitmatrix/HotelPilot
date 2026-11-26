@@ -1,7 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { ChatToggleButton } from "@/components/chat-panel";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -30,8 +33,10 @@ export default function HotelHousekeepingPage() {
   const mutate = useEntityMutation(SKILL);
   const canAccess = perms.canToggleRoomStatus || perms.canSeeRooms;
 
+  const searchParams = useSearchParams();
   const [filter, setFilter] = useState<HousekeepingFilter>("needs_cleaning");
   const [pendingRoomId, setPendingRoomId] = useState<string | null>(null);
+  const [mineOnly, setMineOnly] = useState(searchParams.get("mine") === "1");
 
   const roomsQ = useEntityList(
     SKILL,
@@ -43,7 +48,11 @@ export default function HotelHousekeepingPage() {
   async function refreshRooms() {
     await roomsQ.refetch();
   }
-  const rooms = itemsFrom<HotelRoom>(roomsQ.data, "rooms");
+  const rooms = useMemo(() => {
+    const all = itemsFrom<HotelRoom>(roomsQ.data, "rooms");
+    if (!mineOnly || !user?.user_id) return all;
+    return all.filter((r) => r.hk_assignee_id === user.user_id);
+  }, [roomsQ.data, mineOnly, user?.user_id]);
 
   async function updateStatus(
     room: HotelRoom,
@@ -79,6 +88,33 @@ export default function HotelHousekeepingPage() {
       showToast({
         type: "error",
         message: err instanceof Error ? err.message : "Could not update room",
+      });
+    } finally {
+      setPendingRoomId(null);
+    }
+  }
+
+  async function assignAttendant(room: HotelRoom, assigneeId: string | null) {
+    setPendingRoomId(room.id);
+    try {
+      await mutate.mutateAsync({
+        action: "assign-hk",
+        body: {
+          id: room.id,
+          assignee_id: assigneeId || "",
+        },
+      });
+      showToast({
+        type: "success",
+        message: assigneeId
+          ? `Room ${room.room_number} assigned`
+          : `Room ${room.room_number} unassigned`,
+      });
+      await refreshRooms();
+    } catch (err) {
+      showToast({
+        type: "error",
+        message: err instanceof Error ? err.message : "Could not assign room",
       });
     } finally {
       setPendingRoomId(null);
@@ -134,6 +170,11 @@ export default function HotelHousekeepingPage() {
           />
         </div>
 
+        <div className="mb-3 flex items-center gap-2 sm:mb-0">
+          <Switch id="hk-mine" checked={mineOnly} onCheckedChange={setMineOnly} />
+          <Label htmlFor="hk-mine" className="text-sm">My rooms only</Label>
+        </div>
+
         {roomsQ.isLoading ? (
           <div className="flex justify-center py-16">
             <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
@@ -144,6 +185,8 @@ export default function HotelHousekeepingPage() {
             filter={filter}
             onFilterChange={setFilter}
             onUpdateStatus={updateStatus}
+            onAssignAttendant={assignAttendant}
+            currentUserId={user?.user_id || null}
             pendingRoomId={pendingRoomId}
             onRefresh={refreshRooms}
             isRefreshing={roomsQ.isFetching && !roomsQ.isLoading}

@@ -137,6 +137,10 @@ ENTITY_PREFIXES = {
     "hospitalityclaw_rate_plan": "HRP-",
     "hospitalityclaw_outlet": "HOTL-",
     "hospitalityclaw_room_service_order": "HRSO-",
+    "hospitalityclaw_message_thread": "HMT-",
+    "hospitalityclaw_message": "HMSG-",
+    "hospitalityclaw_lost_found": "HLF-",
+    "hospitalityclaw_reservation_room_event": "HRRE-",
     # ConstructClaw
     "constructclaw_job": "CJOB-",
     "constructclaw_estimate": "CEST-",

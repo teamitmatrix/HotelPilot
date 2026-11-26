@@ -52,6 +52,9 @@ export interface HotelRoom {
   status: RoomStatus;
   /** Earliest bookable check-in after dirty cleaning (ISO date). Ignored for maintenance. */
   available_from?: string | null;
+  /** Housekeeping attendant user id (optional). */
+  hk_assignee_id?: string | null;
+  hk_assigned_at?: string | null;
   room_type_name?: string;
   room_type_code?: string;
   room_type_rate?: string;
@@ -182,6 +185,13 @@ export interface RatePlan {
   notes?: string | null;
   room_type_name?: string | null;
   room_type_code?: string | null;
+  parent_rate_plan_id?: string | null;
+  derive_mode?: string | null;
+  derive_offset?: string | null;
+  charge_basis?: string | null;
+  period_rate?: string | null;
+  min_nights?: number | null;
+  max_nights?: number | null;
 }
 
 export interface TaxRule {

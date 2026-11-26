@@ -112,6 +112,12 @@ export default function HotelInventorySettingsPage() {
     priority: "10",
     notes: "",
     is_active: true,
+    parent_rate_plan_id: "",
+    derive_mode: "",
+    derive_offset: "",
+    charge_basis: "nightly",
+    period_rate: "",
+    min_nights: "1",
   });
   const [taxForm, setTaxForm] = useState({
     name: "",
@@ -170,6 +176,12 @@ export default function HotelInventorySettingsPage() {
       priority: "10",
       notes: "",
       is_active: true,
+      parent_rate_plan_id: "",
+      derive_mode: "",
+      derive_offset: "",
+      charge_basis: "nightly",
+      period_rate: "",
+      min_nights: "1",
     });
     setRateOpen(true);
   }
@@ -185,6 +197,12 @@ export default function HotelInventorySettingsPage() {
       priority: String(plan.priority ?? 0),
       notes: plan.notes ?? "",
       is_active: activeFlag(plan.is_active),
+      parent_rate_plan_id: plan.parent_rate_plan_id || "",
+      derive_mode: plan.derive_mode || "",
+      derive_offset: plan.derive_offset != null ? String(plan.derive_offset) : "",
+      charge_basis: plan.charge_basis || "nightly",
+      period_rate: plan.period_rate != null ? String(plan.period_rate) : "",
+      min_nights: String(plan.min_nights ?? 1),
     });
     setRateOpen(true);
   }
@@ -262,6 +280,12 @@ export default function HotelInventorySettingsPage() {
         priority: rateForm.priority,
         notes: rateForm.notes || undefined,
         is_active: rateForm.is_active ? "1" : "0",
+        parent_rate_plan_id: rateForm.parent_rate_plan_id || "",
+        derive_mode: rateForm.derive_mode || "",
+        derive_offset: rateForm.derive_offset || "",
+        charge_basis: rateForm.charge_basis || "nightly",
+        period_rate: rateForm.period_rate || undefined,
+        min_nights: rateForm.min_nights || undefined,
       };
       if (editingRate) {
         await mutate.mutateAsync({ action: "update-rate-plan", body: { id: editingRate.id, ...body } });
@@ -353,6 +377,18 @@ export default function HotelInventorySettingsPage() {
                 </Button>
                 <Button asChild variant="outline">
                   <Link href="/app/hotel/inventory/pricing-rules">Yield pricing rules</Link>
+                </Button>
+                <Button asChild variant="outline">
+                  <Link href="/app/hotel/inventory/pricing-recommendations">Pricing recommendations</Link>
+                </Button>
+                <Button asChild variant="outline">
+                  <Link href="/app/hotel/inventory/competitors">Competitor rates</Link>
+                </Button>
+                <Button asChild variant="outline">
+                  <Link href="/app/hotel/inventory/booking-engine">Booking engine</Link>
+                </Button>
+                <Button asChild variant="outline">
+                  <Link href="/app/hotel/inventory/promotions">Promotions</Link>
                 </Button>
               </div>
             ) : null
@@ -753,13 +789,104 @@ export default function HotelInventorySettingsPage() {
               <Input type="date" value={rateForm.end_date} onChange={(e) => setRateForm({ ...rateForm, end_date: e.target.value })} />
             </div>
             <div className="space-y-1.5">
-              <Label>Nightly rate ({currency})</Label>
-              <Input value={rateForm.nightly_rate} onChange={(e) => setRateForm({ ...rateForm, nightly_rate: e.target.value })} />
+              <Label>Charge basis</Label>
+              <Select
+                value={rateForm.charge_basis}
+                onValueChange={(v) =>
+                  setRateForm({
+                    ...rateForm,
+                    charge_basis: v,
+                    min_nights: v === "weekly" ? "7" : v === "monthly" ? "28" : rateForm.min_nights || "1",
+                  })
+                }
+              >
+                <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="nightly">Nightly</SelectItem>
+                  <SelectItem value="weekly">Weekly</SelectItem>
+                  <SelectItem value="monthly">Monthly</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label>
+                {rateForm.charge_basis === "weekly"
+                  ? `Weekly rate (${currency})`
+                  : rateForm.charge_basis === "monthly"
+                    ? `Monthly rate (${currency})`
+                    : `Nightly rate (${currency})`}
+              </Label>
+              <Input
+                value={rateForm.charge_basis === "nightly" ? rateForm.nightly_rate : (rateForm.period_rate || rateForm.nightly_rate)}
+                onChange={(e) => {
+                  if (rateForm.charge_basis === "nightly") {
+                    setRateForm({ ...rateForm, nightly_rate: e.target.value });
+                  } else {
+                    setRateForm({ ...rateForm, period_rate: e.target.value, nightly_rate: e.target.value });
+                  }
+                }}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label>Min nights</Label>
+              <Input value={rateForm.min_nights} onChange={(e) => setRateForm({ ...rateForm, min_nights: e.target.value })} />
             </div>
             <div className="space-y-1.5">
               <Label>Priority</Label>
               <Input value={rateForm.priority} onChange={(e) => setRateForm({ ...rateForm, priority: e.target.value })} />
             </div>
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label>Derived from (parent BAR)</Label>
+              <Select
+                value={rateForm.parent_rate_plan_id || "__none__"}
+                onValueChange={(v) =>
+                  setRateForm({
+                    ...rateForm,
+                    parent_rate_plan_id: v === "__none__" ? "" : v,
+                    derive_mode: v === "__none__" ? "" : rateForm.derive_mode || "percent",
+                  })
+                }
+              >
+                <SelectTrigger className="w-full"><SelectValue placeholder="None — absolute rate" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__none__">None — absolute rate</SelectItem>
+                  {ratePlans
+                    .filter((p) => p.id !== editingRate?.id)
+                    .map((p) => (
+                      <SelectItem key={p.id} value={p.id}>
+                        {p.code} · {p.name}
+                      </SelectItem>
+                    ))}
+                </SelectContent>
+              </Select>
+            </div>
+            {rateForm.parent_rate_plan_id ? (
+              <>
+                <div className="space-y-1.5">
+                  <Label>Derive mode</Label>
+                  <Select
+                    value={rateForm.derive_mode || "percent"}
+                    onValueChange={(v) => setRateForm({ ...rateForm, derive_mode: v })}
+                  >
+                    <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="percent">Percent offset</SelectItem>
+                      <SelectItem value="fixed">Fixed offset</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1.5">
+                  <Label>
+                    Offset {rateForm.derive_mode === "fixed" ? `(${currency})` : "(%)"}
+                  </Label>
+                  <Input
+                    value={rateForm.derive_offset}
+                    onChange={(e) => setRateForm({ ...rateForm, derive_offset: e.target.value })}
+                    placeholder={rateForm.derive_mode === "fixed" ? "-20" : "-10"}
+                  />
+                </div>
+              </>
+            ) : null}
             <div className="space-y-1.5 sm:col-span-2">
               <Label>Notes</Label>
               <Textarea value={rateForm.notes} onChange={(e) => setRateForm({ ...rateForm, notes: e.target.value })} />

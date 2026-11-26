@@ -826,4 +826,12 @@ def nightly_sellable(
         sql += " AND id != ?"
         params.append(exclude_reservation_id)
     unassigned = conn.execute(sql, params).fetchone()[0]
-    return max(0, physical - int(unassigned or 0))
+    blocked = 0
+    try:
+        from services.group_blocks import blocked_allotment_for_night
+        blocked = blocked_allotment_for_night(
+            conn, tenant_id, hotel_id, room_type_id, night[:10],
+        )
+    except Exception:
+        blocked = 0
+    return max(0, physical - int(unassigned or 0) - int(blocked or 0))

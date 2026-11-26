@@ -216,7 +216,7 @@ export function ChannelOnboardingWizard({ data, hotelId, onClose, onComplete }: 
                 <SelectContent>
                   {(data.providers || ["channex", "siteminder"]).map((p) => (
                     <SelectItem key={p} value={p}>
-                      {p === "channex" ? "Channex" : p === "siteminder" ? "SiteMinder" : p}
+                      {p === "channex" ? "Channex" : p === "siteminder" ? "SiteMinder" : p === "gds" ? "GDS (stub)" : p}
                     </SelectItem>
                   ))}
                 </SelectContent>

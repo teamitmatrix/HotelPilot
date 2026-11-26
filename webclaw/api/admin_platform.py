@@ -454,8 +454,82 @@ def soft_cancel_tenant(tenant_id: str, *, actor_email: str | None = None) -> dic
         erp.close()
 
 
+# Child hospitality tables first so FK RESTRICT / CASCADE targets are clear.
+_HOSPITALITY_PURGE_TABLES = (
+    "hospitalityclaw_upsell_acceptance",
+    "hospitalityclaw_upsell_offer",
+    "hospitalityclaw_work_order",
+    "hospitalityclaw_room_status_event",
+    "hospitalityclaw_folio_charge",
+    "hospitalityclaw_ledger_entry",
+    "hospitalityclaw_transaction",
+    "hospitalityclaw_folio",
+    "hospitalityclaw_guest_document",
+    "hospitalityclaw_reservation",
+    "hospitalityclaw_cash_drawer_day",
+    "hospitalityclaw_night_audit_run",
+    "hospitalityclaw_room",
+    "hospitalityclaw_room_type",
+    "hospitalityclaw_rate_plan",
+    "hospitalityclaw_tax_rule",
+    "hospitalityclaw_guest",
+    "hospitalityclaw_hotel",
+)
+
+_WEBCLAW_TENANT_TABLES = (
+    "webclaw_tenant_lifecycle",
+    "webclaw_tenant_billing_override",
+    "webclaw_subscription_event",
+    "webclaw_stripe_customer",
+    "webclaw_tenant_onboarding",
+    "webclaw_user_tenant",
+)
+
+
+def _purge_hospitality_rows(erp, tenant_id: str) -> None:
+    """Remove hotel operational rows scoped to ``tenant_id`` (best-effort)."""
+    for table in _HOSPITALITY_PURGE_TABLES:
+        if not _table_exists(erp, table):
+            continue
+        try:
+            erp.execute(f"DELETE FROM {table} WHERE tenant_id = ?", (tenant_id,))
+        except Exception:
+            try:
+                erp.rollback()
+            except Exception:
+                pass
+
+
+def _purge_webclaw_tenant_rows(web_conn: DbConn, tenant_id: str) -> None:
+    """Remove platform rows keyed by hotel tenant id."""
+    _set_hotel_users_status(tenant_id, "disabled")
+    try:
+        cols = table_columns(web_conn, "webclaw_user_role")
+        if "tenant_id" in cols:
+            web_conn.execute(
+                "DELETE FROM webclaw_user_role WHERE tenant_id = ?", (tenant_id,)
+            )
+    except Exception:
+        try:
+            web_conn.rollback()
+        except Exception:
+            pass
+    for table in _WEBCLAW_TENANT_TABLES:
+        if not _table_exists(web_conn, table):
+            continue
+        try:
+            web_conn.execute(f"DELETE FROM {table} WHERE tenant_id = ?", (tenant_id,))
+        except Exception:
+            try:
+                web_conn.rollback()
+            except Exception:
+                pass
+    # Keep user rows (disabled above) so audit history stays attributable.
+    web_conn.commit()
+
+
 def purge_tenant_hard(tenant_id: str, *, actor_email: str | None = None) -> dict:
-    """Hard-delete a cancelled hotel registry row (after retention)."""
+    """Hard-delete a cancelled hotel registry row and tenant-scoped hotel data."""
     web_conn = db.get_connection()
     ensure_billing_tables(web_conn)
     life = _get_lifecycle(web_conn, tenant_id)
@@ -465,11 +539,7 @@ def purge_tenant_hard(tenant_id: str, *, actor_email: str | None = None) -> dict
     try:
         row = _get_tenant_row(erp, tenant_id)
         if not row:
-            # Already gone — clean lifecycle
-            web_conn.execute(
-                "DELETE FROM webclaw_tenant_lifecycle WHERE tenant_id = ?", (tenant_id,)
-            )
-            web_conn.commit()
+            _purge_webclaw_tenant_rows(web_conn, tenant_id)
             return {"ok": True, "tenant_id": tenant_id, "message": "Already purged"}
         status = str(_row_value(row, "status", 7) or "")
         if status != "cancelled" and (not life or life.get("phase") != "cancelled"):
@@ -479,11 +549,24 @@ def purge_tenant_hard(tenant_id: str, *, actor_email: str | None = None) -> dict
                 "http_status": 400,
             }
         tid = str(_row_value(row, "id", 0))
-        erp.execute("DELETE FROM pms_tenant WHERE id = ?", (tid,))
-        erp.commit()
-        _set_hotel_users_status(tid, "disabled")
-        web_conn.execute("DELETE FROM webclaw_tenant_lifecycle WHERE tenant_id = ?", (tid,))
-        web_conn.commit()
+        company_id = str(_row_value(row, "company_id", 1) or tid)
+        _purge_hospitality_rows(erp, tid)
+        if company_id != tid:
+            _purge_hospitality_rows(erp, company_id)
+        try:
+            erp.execute("DELETE FROM pms_tenant WHERE id = ?", (tid,))
+            erp.commit()
+        except Exception as exc:
+            try:
+                erp.rollback()
+            except Exception:
+                pass
+            return {
+                "ok": False,
+                "error": f"Could not remove hotel registry: {exc}",
+                "http_status": 500,
+            }
+        _purge_webclaw_tenant_rows(web_conn, tid)
         _record_subscription_event(
             web_conn, tid, "hotel_purged", "Hard-deleted tenant registry", actor_email
         )
@@ -938,7 +1021,38 @@ async def resume_tenant(tenant_id: str, request: Request):
 @router.delete("/tenants/{tenant_id}")
 @require_any_permission("platform.tenants.manage", "platform.admin")
 async def delete_tenant(tenant_id: str, request: Request):
-    """Soft-cancel a hotel (retain data until purge). Use POST .../purge for hard delete."""
+    """Cancel then permanently remove the hotel from the tenants list.
+
+    Soft-cancel alone left cancelled hotels visible, so the trash action looked
+    broken. Retention soft-cancel remains available via POST .../cancel.
+    """
+    user = getattr(request.state, "user", None) or {}
+    email = user.get("email")
+    cancelled = soft_cancel_tenant(tenant_id, actor_email=email)
+    if not cancelled.get("ok"):
+        return JSONResponse(
+            {"status": "error", "message": cancelled.get("error")},
+            cancelled.get("http_status", 400),
+        )
+    result = purge_tenant_hard(cancelled["tenant_id"], actor_email=email)
+    if not result.get("ok"):
+        return JSONResponse(
+            {"status": "error", "message": result.get("error")},
+            result.get("http_status", 400),
+        )
+    return {
+        "status": "ok",
+        "message": "Hotel deleted",
+        "tenant_id": result["tenant_id"],
+        "tenant_status": "deleted",
+        "lifecycle": "purged",
+    }
+
+
+@router.post("/tenants/{tenant_id}/cancel")
+@require_any_permission("platform.tenants.manage", "platform.admin")
+async def cancel_tenant(tenant_id: str, request: Request):
+    """Soft-cancel a hotel (retain data until purge)."""
     user = getattr(request.state, "user", None) or {}
     email = user.get("email")
     result = soft_cancel_tenant(tenant_id, actor_email=email)
@@ -955,13 +1069,6 @@ async def delete_tenant(tenant_id: str, request: Request):
         "lifecycle": "cancelled",
         "purge_after": result.get("purge_after"),
     }
-
-
-@router.post("/tenants/{tenant_id}/cancel")
-@require_any_permission("platform.tenants.manage", "platform.admin")
-async def cancel_tenant(tenant_id: str, request: Request):
-    """Alias for soft-cancel."""
-    return await delete_tenant(tenant_id, request)
 
 
 @router.post("/tenants/{tenant_id}/purge")

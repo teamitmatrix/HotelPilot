@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -241,12 +242,17 @@ export default function HotelBillingPage() {
           subtitle="Room charges, incidentals, tax breakdown, and settle-bill posting through erpclaw-engine"
           perms={perms}
           actions={
-            perms.canWriteFolios ? (
-              <Button size="sm" variant="outline" className="gap-1.5" onClick={postAllTariffs}>
-                <Landmark className="h-3.5 w-3.5" />
-                Post in-house tariffs
+            <div className="flex flex-wrap gap-2">
+              <Button asChild size="sm" variant="outline">
+                <Link href="/app/hotel/billing/master-folios">Master folios</Link>
               </Button>
-            ) : undefined
+              {perms.canWriteFolios ? (
+                <Button size="sm" variant="outline" className="gap-1.5" onClick={postAllTariffs}>
+                  <Landmark className="h-3.5 w-3.5" />
+                  Post in-house tariffs
+                </Button>
+              ) : null}
+            </div>
           }
         />
 

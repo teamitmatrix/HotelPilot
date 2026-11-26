@@ -59,6 +59,7 @@ do not accept a client-supplied tenant for hotel staff.
 | `hospitality-update-room` | `--id`, fields | Update room number / type / floor |
 | `hospitality-delete-room` | `--id` | Delete unused room |
 | `hospitality-update-room-status` | `--id`, `--status` | Housekeeping: Clean / Dirty / Maintenance |
+| `hospitality-assign-hk` | `--id`, `--assignee-id` | Assign / clear housekeeping attendant on a room |
 | `hospitality-add-guest` | `--first-name`, `--last-name` | Add guest |
 | `hospitality-list-guests` | `--email` | List guests |
 | `hospitality-get-guest` | `--id` | One guest |

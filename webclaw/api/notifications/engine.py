@@ -58,8 +58,44 @@ async def dispatch_for_skill_action(
     extra = {}
     if trigger == "folio_receipt":
         extra["payment_method"] = result.get("payment_method") or params.get("payment_method") or ""
+        # On check-out, only send receipt when the folio is settled (zero/credit cleared).
+        if action in ("check-out", "hospitality-check-out"):
+            bal = result.get("folio_balance")
+            if bal is None and folio_id:
+                # Prefer settle-folio path; skip noisy open-balance checkouts
+                pass
+            # Prefer sending after settle-folio; for checkout require balance == 0 when known
+            try:
+                if bal is not None and float(bal) != 0:
+                    return {"status": "ok", "skipped": True, "reason": "folio_balance_open"}
+            except Exception:
+                pass
+            # If settle already sent a receipt for this folio, already_sent will no-op channels
 
     try:
+        # Light loyalty refresh on checkout
+        if action in ("check-out", "hospitality-check-out"):
+            try:
+                from services import guest_crm as crm
+                gid = result.get("guest_id") or params.get("guest_id")
+                if not gid and reservation_id:
+                    import db as _db
+                    sdb = _db.get_skill_db("erpclaw") or _db.get_skill_db("hospitalityclaw")
+                    if sdb:
+                        try:
+                            grow = sdb.execute(
+                                "SELECT guest_id FROM hospitalityclaw_reservation WHERE id = ? AND tenant_id = ?",
+                                (reservation_id, tenant_id),
+                            ).fetchone()
+                            if grow:
+                                gid = grow[0] if isinstance(grow, tuple) else grow["guest_id"]
+                        finally:
+                            sdb.close()
+                if gid:
+                    crm.refresh_loyalty_flags(str(tenant_id), guest_id=str(gid))
+            except Exception:
+                log.exception("loyalty refresh on checkout failed")
+
         return await dispatch_trigger(
             tenant_id=str(tenant_id),
             trigger_key=trigger,
@@ -99,6 +135,25 @@ async def dispatch_trigger(
     )
     if not ctx_raw:
         return {"status": "error", "message": "Reservation/folio context not found"}
+
+    if trigger_key == "folio_receipt":
+        # Skip receipt when folio is still open with a positive balance (unsettled checkout).
+        try:
+            bal = float(ctx_raw.get("balance") or ctx_raw.get("folio_balance") or 0)
+            fstatus = str(ctx_raw.get("folio_status") or "")
+            if fstatus == "open" and bal > 0:
+                return {"status": "ok", "skipped": True, "reason": "folio_unsettled"}
+        except Exception:
+            pass
+
+    if trigger_key == "review_request":
+        # Prefer configured review URL from trigger settings when not passed in.
+        if not (ctx_raw.get("review_url") or "").strip():
+            url = str(cfg.get("review_url") or "").strip()
+            if url:
+                ctx_raw["review_url"] = url
+        if not (ctx_raw.get("review_url") or "").strip() and not force:
+            return {"status": "ok", "skipped": True, "reason": "no_review_url"}
 
     if extra_context:
         ctx_raw.update({k: v for k, v in extra_context.items() if v is not None})

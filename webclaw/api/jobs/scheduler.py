@@ -6,6 +6,8 @@ import logging
 import os
 
 from jobs.night_audit import run_due_night_audits
+from jobs.manager_flash import run_due_manager_flash_emails
+from jobs.saved_report_schedule import run_due_saved_report_emails
 from services.revenue import run_due_yield_jobs
 
 log = logging.getLogger("webclaw.jobs.scheduler")
@@ -13,9 +15,13 @@ log = logging.getLogger("webclaw.jobs.scheduler")
 _night_task: asyncio.Task | None = None
 _yield_task: asyncio.Task | None = None
 _ops_task: asyncio.Task | None = None
+_flash_task: asyncio.Task | None = None
+_report_task: asyncio.Task | None = None
 _NIGHT_STOP = asyncio.Event()
 _YIELD_STOP = asyncio.Event()
 _OPS_STOP = asyncio.Event()
+_FLASH_STOP = asyncio.Event()
+_REPORT_STOP = asyncio.Event()
 
 
 def _night_interval_seconds() -> int:
@@ -244,3 +250,147 @@ async def stop_yield_scheduler() -> None:
         except Exception:
             _yield_task.cancel()
         _yield_task = None
+
+
+def _flash_interval_seconds() -> int:
+    try:
+        return max(60, int(os.environ.get("WEBCLAW_MANAGER_FLASH_POLL_SECONDS", "300")))
+    except Exception:
+        return 300
+
+
+async def _flash_poll_loop() -> None:
+    log.info(
+        "Manager flash scheduler started (interval=%ss)",
+        _flash_interval_seconds(),
+    )
+    try:
+        await asyncio.wait_for(_FLASH_STOP.wait(), timeout=35)
+        return
+    except asyncio.TimeoutError:
+        pass
+
+    while not _FLASH_STOP.is_set():
+        try:
+            from admin_ops import is_job_paused, mark_job_run
+
+            if is_job_paused("manager_flash"):
+                mark_job_run("manager_flash", "paused", "skipped while paused")
+            else:
+                summary = await run_due_manager_flash_emails()
+                ran = summary.get("ran") or []
+                mark_job_run(
+                    "manager_flash",
+                    "ok",
+                    f"ran={len(ran)}" if ran else "idle",
+                )
+                if ran:
+                    log.info("Manager flash emailed %s hotel(s)", len(ran))
+        except Exception:
+            log.exception("Manager flash poll failed")
+            try:
+                from admin_ops import mark_job_run
+
+                mark_job_run("manager_flash", "error", "poll failed")
+            except Exception:
+                pass
+        try:
+            await asyncio.wait_for(_FLASH_STOP.wait(), timeout=_flash_interval_seconds())
+            break
+        except asyncio.TimeoutError:
+            continue
+    log.info("Manager flash scheduler stopped")
+
+
+def start_manager_flash_scheduler() -> None:
+    global _flash_task
+    if os.environ.get("WEBCLAW_MANAGER_FLASH_SCHEDULER", "1").lower() in ("0", "false", "no"):
+        log.info("Manager flash scheduler disabled via WEBCLAW_MANAGER_FLASH_SCHEDULER")
+        return
+    if _flash_task and not _flash_task.done():
+        return
+    _FLASH_STOP.clear()
+    _flash_task = asyncio.create_task(_flash_poll_loop(), name="manager-flash-scheduler")
+
+
+async def stop_manager_flash_scheduler() -> None:
+    global _flash_task
+    _FLASH_STOP.set()
+    if _flash_task:
+        try:
+            await asyncio.wait_for(_flash_task, timeout=5)
+        except Exception:
+            _flash_task.cancel()
+        _flash_task = None
+
+
+def _report_interval_seconds() -> int:
+    try:
+        return max(60, int(os.environ.get("WEBCLAW_SAVED_REPORT_POLL_SECONDS", "300")))
+    except Exception:
+        return 300
+
+
+async def _report_poll_loop() -> None:
+    log.info(
+        "Saved report schedule scheduler started (interval=%ss)",
+        _report_interval_seconds(),
+    )
+    try:
+        await asyncio.wait_for(_REPORT_STOP.wait(), timeout=40)
+        return
+    except asyncio.TimeoutError:
+        pass
+
+    while not _REPORT_STOP.is_set():
+        try:
+            from admin_ops import is_job_paused, mark_job_run
+
+            if is_job_paused("saved_report_schedule"):
+                mark_job_run("saved_report_schedule", "paused", "skipped while paused")
+            else:
+                summary = await run_due_saved_report_emails()
+                ran = summary.get("ran") or []
+                mark_job_run(
+                    "saved_report_schedule",
+                    "ok",
+                    f"ran={len(ran)}" if ran else "idle",
+                )
+                if ran:
+                    log.info("Saved report schedule emailed %s job(s)", len(ran))
+        except Exception:
+            log.exception("Saved report schedule poll failed")
+            try:
+                from admin_ops import mark_job_run
+
+                mark_job_run("saved_report_schedule", "error", "poll failed")
+            except Exception:
+                pass
+        try:
+            await asyncio.wait_for(_REPORT_STOP.wait(), timeout=_report_interval_seconds())
+            break
+        except asyncio.TimeoutError:
+            continue
+    log.info("Saved report schedule scheduler stopped")
+
+
+def start_saved_report_scheduler() -> None:
+    global _report_task
+    if os.environ.get("WEBCLAW_SAVED_REPORT_SCHEDULER", "1").lower() in ("0", "false", "no"):
+        log.info("Saved report scheduler disabled via WEBCLAW_SAVED_REPORT_SCHEDULER")
+        return
+    if _report_task and not _report_task.done():
+        return
+    _REPORT_STOP.clear()
+    _report_task = asyncio.create_task(_report_poll_loop(), name="saved-report-scheduler")
+
+
+async def stop_saved_report_scheduler() -> None:
+    global _report_task
+    _REPORT_STOP.set()
+    if _report_task:
+        try:
+            await asyncio.wait_for(_report_task, timeout=5)
+        except Exception:
+            _report_task.cancel()
+        _report_task = None

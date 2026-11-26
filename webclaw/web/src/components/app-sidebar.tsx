@@ -65,6 +65,7 @@ import {
   Megaphone,
   UserRound,
   Sparkles,
+  Wrench,
   Banknote,
   Flag,
   Gauge,
@@ -74,6 +75,11 @@ import {
   ListChecks,
   Webhook,
   ClipboardList,
+  MessageSquare,
+  Smartphone,
+  UtensilsCrossed,
+  Waves,
+  Star,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { EditProfileDialog } from "@/components/edit-profile-dialog";
@@ -127,7 +133,15 @@ const HOTEL_TITLE =
 
 const HOTEL_NAV = [
   { href: "/app/hotel/desk", label: "Front desk", icon: CalendarDays, permission: "bookings.read" as const, exact: true },
+  { href: "/app/hotel/ops", label: "Mobile ops", icon: Smartphone, permission: "bookings.read" as const, altPermissions: ["rooms.update_status", "folios.read"] as const, exact: false },
+  { href: "/app/hotel/groups", label: "Groups", icon: Users, permission: "bookings.read" as const, exact: false },
+  { href: "/app/hotel/crm", label: "Guest CRM", icon: UserRound, permission: "bookings.read" as const, altPermissions: ["folios.read"] as const, exact: false },
+  { href: "/app/hotel/inbox", label: "Guest inbox", icon: MessageSquare, permission: "bookings.read" as const, altPermissions: ["folios.read"] as const, exact: false },
   { href: "/app/hotel/housekeeping", label: "Housekeeping", icon: Sparkles, permission: "rooms.update_status" as const, exact: false },
+  { href: "/app/hotel/maintenance", label: "Maintenance", icon: Wrench, permission: "rooms.update_status" as const, exact: false },
+  { href: "/app/hotel/pos", label: "POS / outlets", icon: UtensilsCrossed, permission: "folios.write" as const, altPermissions: ["folios.read"] as const, exact: false },
+  { href: "/app/hotel/venues", label: "Venues", icon: Waves, permission: "folios.read" as const, altPermissions: ["bookings.read", "folios.write"] as const, exact: false },
+  { href: "/app/hotel/reputation", label: "Reputation", icon: Star, permission: "bookings.read" as const, altPermissions: ["reports.generate", "hotel.manage"] as const, exact: false },
   { href: "/app/hotel/inventory", label: "Inventory & rates", icon: Settings, permission: "rooms.write" as const, exact: false },
   { href: "/app/hotel/billing", label: "Billing", icon: Receipt, permission: "folios.read" as const, exact: false },
   {

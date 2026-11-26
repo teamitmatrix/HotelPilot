@@ -687,6 +687,69 @@ async def guest_request_checkout(token: str):
         conn.close()
 
 
+@router.get("/{token}/upsells")
+async def guest_list_upsells(token: str):
+    conn, data = lookup_by_token(token)
+    if not data:
+        return JSONResponse({"status": "error", "message": "Invalid or expired booking link"}, 404)
+    try:
+        from services import upsells as us
+        offers = us.offers_for_reservation(str(data["tenant_id"]), str(data["id"]))
+        return {
+            "status": "ok",
+            "offers": [o for o in offers if not o.get("already_accepted")],
+            "currency": data.get("currency") or "USD",
+        }
+    except Exception as e:
+        log.exception("guest upsells list failed")
+        return JSONResponse({"status": "error", "message": str(e)}, 500)
+    finally:
+        conn.close()
+
+
+class AcceptUpsellRequest(BaseModel):
+    offer_id: str
+
+
+@router.post("/{token}/upsells/accept")
+async def guest_accept_upsell(token: str, request: Request):
+    conn, data = lookup_by_token(token)
+    if not data:
+        return JSONResponse({"status": "error", "message": "Invalid or expired booking link"}, 404)
+    try:
+        body = await request.json()
+        req = AcceptUpsellRequest(**body)
+    except Exception as e:
+        if conn:
+            conn.close()
+        return JSONResponse({"status": "error", "message": str(e)}, 400)
+    try:
+        from services import upsells as us
+        result = us.accept_offer(
+            str(data["tenant_id"]),
+            reservation_id=str(data["id"]),
+            offer_id=req.offer_id,
+        )
+        await _emit_reservation_change()
+        docs = _list_documents(conn, data["tenant_id"], data["id"])
+        # Re-load stay for refreshed folio
+        conn2, data2 = lookup_by_token(token)
+        try:
+            charges = _list_charges(conn2, data2["tenant_id"], data2.get("folio_id")) if data2 else []
+            stay = _serialize_stay(data2, docs, charges) if data2 else None
+        finally:
+            if conn2:
+                conn2.close()
+        return {"status": "ok", **result, "stay": stay}
+    except ValueError as e:
+        return JSONResponse({"status": "error", "message": str(e)}, 400)
+    except Exception as e:
+        log.exception("guest upsell accept failed")
+        return JSONResponse({"status": "error", "message": str(e)}, 500)
+    finally:
+        conn.close()
+
+
 # ── Staff: review guest portal documents on the desk ─────────────────────────
 
 staff_router = APIRouter(prefix="/api/v1/hotel", tags=["guest-portal-staff"])

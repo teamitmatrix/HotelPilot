@@ -10,14 +10,17 @@ import {
   useStripe,
 } from "@stripe/react-stripe-js";
 import {
+  acceptGuestUpsell,
   confirmGuestPayment,
   createGuestPaymentIntent,
   fetchGuestStay,
+  fetchGuestUpsells,
   guestDocumentUrl,
   requestGuestCheckout,
   submitPreRegister,
   uploadIdDocument,
   type GuestStayPayload,
+  type GuestUpsellOffer,
 } from "@/lib/guest-portal-api";
 import { Loader2 } from "lucide-react";
 
@@ -313,6 +316,8 @@ export default function GuestPortalPage() {
   });
   const [signature, setSignature] = useState<string | null>(null);
   const [idFile, setIdFile] = useState<File | null>(null);
+  const [upsells, setUpsells] = useState<GuestUpsellOffer[]>([]);
+  const [acceptingOfferId, setAcceptingOfferId] = useState<string | null>(null);
 
   const reload = useCallback(async () => {
     const data = await fetchGuestStay(token);
@@ -325,6 +330,12 @@ export default function GuestPortalPage() {
       nationality: data.guest.nationality || "",
       id_number: data.guest.id_number || "",
     });
+    try {
+      const u = await fetchGuestUpsells(token);
+      setUpsells(u.offers);
+    } catch {
+      setUpsells([]);
+    }
   }, [token]);
 
   useEffect(() => {
@@ -380,6 +391,20 @@ export default function GuestPortalPage() {
       setToast(err instanceof Error ? err.message : "Request failed");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function onAcceptUpsell(offerId: string) {
+    setAcceptingOfferId(offerId);
+    setToast("");
+    try {
+      await acceptGuestUpsell(token, offerId);
+      setToast("Offer added to your folio. Thank you!");
+      await reload();
+    } catch (err) {
+      setToast(err instanceof Error ? err.message : "Could not accept offer");
+    } finally {
+      setAcceptingOfferId(null);
     }
   }
 
@@ -484,6 +509,44 @@ export default function GuestPortalPage() {
             <p className="mt-4 text-xs text-stone-500">{stay.hotel.address}</p>
           ) : null}
         </section>
+
+        {upsells.length > 0 &&
+        ["reserved", "pre_checked_in", "checked_in"].includes(stay.status) ? (
+          <section className="rounded-2xl bg-white p-5 shadow-sm">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-stone-500">
+              Enhance your stay
+            </h2>
+            <p className="mt-1 text-sm text-stone-600">
+              Optional upgrades — accepted offers are added to your folio.
+            </p>
+            <ul className="mt-4 space-y-3">
+              {upsells.map((offer) => (
+                <li
+                  key={offer.id}
+                  className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-stone-200 p-3"
+                >
+                  <div className="min-w-0">
+                    <p className="font-medium">{offer.title}</p>
+                    {offer.description ? (
+                      <p className="mt-0.5 text-sm text-stone-600">{offer.description}</p>
+                    ) : null}
+                    <p className="mt-1 text-sm font-semibold tabular-nums">
+                      {money(offer.amount, currency)}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={Boolean(acceptingOfferId)}
+                    onClick={() => onAcceptUpsell(offer.id)}
+                    className="rounded-lg bg-stone-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                  >
+                    {acceptingOfferId === offer.id ? "Adding…" : "Add"}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
 
         {/* Folio charges */}
         <section className="rounded-2xl bg-white p-5 shadow-sm">

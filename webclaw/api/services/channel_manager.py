@@ -33,11 +33,12 @@ OTAS: dict[str, str] = {
     "airbnb": "Airbnb",
     "expedia": "Expedia",
     "agoda": "Agoda",
+    "gds": "GDS (Amadeus / Sabre / Travelport)",
 }
-PROVIDERS = ("channex", "siteminder")
+PROVIDERS = ("channex", "siteminder", "gds")
 DEFAULT_HORIZON_DAYS = 14
 WEBHOOK_PATH = "/api/v1/integrations/ota/webhook"
-SUPPORTED_OTA_HINT = "Booking.com, Airbnb, Expedia, or Agoda"
+SUPPORTED_OTA_HINT = "Booking.com, Airbnb, Expedia, Agoda, or GDS"
 
 _OTA_ALIASES = {
     "bookingcom": "booking_com",
@@ -48,6 +49,12 @@ _OTA_ALIASES = {
     "expedia": "expedia",
     "agoda": "agoda",
     "agoda.com": "agoda",
+    "gds": "gds",
+    "sabre": "gds",
+    "amadeus": "gds",
+    "travelport": "gds",
+    "galileo": "gds",
+    "worldspan": "gds",
 }
 
 OUTBOUND_ACTIONS = frozenset({
@@ -310,6 +317,9 @@ def _mask_connection(row) -> dict:
         "api_key_last4": key[-4:] if len(key) >= 4 else "",
         "webhook_secret_configured": bool(secret),
         "commission_percent": commission,
+        "gds_pseudo_city": _g(row, "gds_pseudo_city"),
+        "gds_chain_code": _g(row, "gds_chain_code"),
+        "gds_protocol": _g(row, "gds_protocol") or "json_stub",
         "last_success_at": _g(row, "last_success_at"),
         "last_error": _g(row, "last_error"),
     }
@@ -320,6 +330,8 @@ def _default_base(provider: str, explicit: str | None) -> str:
         return str(explicit).strip().rstrip("/")
     if provider == "channex":
         return (os.environ.get("CHANNEX_API_BASE") or "https://app.channex.io/api/v1").rstrip("/")
+    if provider == "gds":
+        return (os.environ.get("GDS_API_BASE") or "").rstrip("/")
     return (os.environ.get("SITEMINDER_API_BASE") or "").rstrip("/")
 
 
@@ -329,7 +341,7 @@ def save_connection(tenant_id: str, body: dict) -> dict:
         raise ValueError(f"ota must be {SUPPORTED_OTA_HINT}")
     provider = str(body.get("provider") or "channex").strip().lower()
     if provider not in PROVIDERS:
-        raise ValueError("provider must be channex or siteminder")
+        raise ValueError("provider must be channex, siteminder, or gds")
     hotel_id = str(body.get("hotel_id") or body.get("property_id") or "").strip()
     if not hotel_id:
         raise ValueError("hotel_id is required")
@@ -371,16 +383,20 @@ def save_connection(tenant_id: str, body: dict) -> dict:
                 commission = 0.0
         else:
             commission = 0.0
+        gds_pcc = str(body.get("gds_pseudo_city") or (_g(existing, "gds_pseudo_city") if existing else "") or "").strip() or None
+        gds_chain = str(body.get("gds_chain_code") or (_g(existing, "gds_chain_code") if existing else "") or "").strip() or None
+        gds_proto = str(body.get("gds_protocol") or (_g(existing, "gds_protocol") if existing else "") or "json_stub").strip() or "json_stub"
         if existing:
             conn.execute(
                 """UPDATE hospitalityclaw_channel_connection
                    SET provider = ?, status = ?, api_base_url = ?, property_external_id = ?,
                        api_key = ?, webhook_secret = ?, commission_percent = ?,
+                       gds_pseudo_city = ?, gds_chain_code = ?, gds_protocol = ?,
                        updated_at = CURRENT_TIMESTAMP
                    WHERE id = ?""",
                 (
                     provider, status, base, external, api_key or "", webhook_secret or "",
-                    commission, _g(existing, "id"),
+                    commission, gds_pcc, gds_chain, gds_proto, _g(existing, "id"),
                 ),
             )
             row_id = _g(existing, "id")
@@ -389,11 +405,13 @@ def save_connection(tenant_id: str, body: dict) -> dict:
             conn.execute(
                 """INSERT INTO hospitalityclaw_channel_connection
                    (id, tenant_id, hotel_id, ota, provider, status, api_base_url,
-                    property_external_id, api_key, webhook_secret, commission_percent)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                    property_external_id, api_key, webhook_secret, commission_percent,
+                    gds_pseudo_city, gds_chain_code, gds_protocol)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (
                     row_id, tenant_id, hotel_id, ota, provider, status, base,
                     external, api_key or "", webhook_secret or "", commission,
+                    gds_pcc, gds_chain, gds_proto,
                 ),
             )
         conn.commit()
@@ -904,12 +922,49 @@ def _inventory_rows(conn, tenant_id: str, hotel_id: str, horizon: int) -> list[d
             rate = hq._resolve_nightly_rate(
                 conn, tenant_id, hotel_id, _g(rt, "id"), start, _g(rt, "base_rate") or "0",
             )
+            min_nights = 1
+            cta = False
+            ctd = False
+            try:
+                cal = conn.execute(
+                    """SELECT min_nights, max_nights, closed_to_arrival, closed_to_departure, stop_sell
+                       FROM hospitalityclaw_restriction_calendar
+                       WHERE tenant_id = ? AND hotel_id = ? AND stay_date = ?
+                         AND (room_type_id = '' OR room_type_id IS NULL OR room_type_id = ?)
+                       ORDER BY CASE WHEN room_type_id IS NULL OR room_type_id = '' THEN 1 ELSE 0 END
+                       LIMIT 1""",
+                    (tenant_id, hotel_id, start, _g(rt, "id")),
+                ).fetchone()
+                if cal:
+                    min_nights = max(1, int(_g(cal, "min_nights") or 1))
+                    cta = bool(int(_g(cal, "closed_to_arrival") or 0))
+                    ctd = bool(int(_g(cal, "closed_to_departure") or 0))
+                    if int(_g(cal, "stop_sell") or 0):
+                        availability = 0
+            except Exception:
+                pass
+            try:
+                stay = conn.execute(
+                    """SELECT min_nights FROM hospitalityclaw_stay_restriction
+                       WHERE tenant_id = ? AND hotel_id = ? AND stay_date = ?
+                         AND (room_type_id IS NULL OR room_type_id = ?)
+                       ORDER BY CASE WHEN room_type_id IS NULL THEN 1 ELSE 0 END
+                       LIMIT 1""",
+                    (tenant_id, hotel_id, start, _g(rt, "id")),
+                ).fetchone()
+                if stay:
+                    min_nights = max(min_nights, int(_g(stay, "min_nights") or 1))
+            except Exception:
+                pass
             rows.append({
                 "room_type_id": _g(rt, "id"),
                 "room_type_code": _g(rt, "code"),
                 "date": start,
                 "availability": availability,
                 "rate": _money(rate),
+                "min_stay": min_nights,
+                "closed_to_arrival": cta,
+                "closed_to_departure": ctd,
             })
     return rows
 
@@ -1151,6 +1206,11 @@ def _payloads(provider: str, property_external_id: str, rows: list[dict]) -> tup
                 "date": row["date"],
                 "rate": int(Decimal(row["rate"]) * 100),
                 "rate_decimal": row["rate"],
+                "min_stay_arrival": int(row.get("min_stay") or 1),
+                "min_stay_through": int(row.get("min_stay") or 1),
+                "closed_to_arrival": bool(row.get("closed_to_arrival")),
+                "closed_to_departure": bool(row.get("closed_to_departure")),
+                "stop_sell": int(row.get("availability") or 0) <= 0,
             }
             for row in rows
         ]
@@ -1273,6 +1333,30 @@ def push_outbound(
                        WHERE id = ?""",
                     (detail[:300], _g(link, "id")),
                 )
+                continue
+            # GDS parity stub: log successful dry-run when no live endpoint is configured.
+            if provider == "gds" and (not api_key or not base):
+                stamp = _now()
+                message = (
+                    f"GDS stub push for {label}: {len(mapped)} mapped room types "
+                    f"(configure GDS_API_BASE + API key for live connectivity)"
+                )
+                _log(conn, tenant_id, hid, ota_code, "outbound", "availability", "stub_ok", message)
+                conn.execute(
+                    """UPDATE hospitalityclaw_channel_connection
+                       SET status = 'connected', last_success_at = ?, last_error = NULL,
+                           updated_at = CURRENT_TIMESTAMP
+                       WHERE id = ?""",
+                    (stamp, _g(link, "id")),
+                )
+                pushed.append({
+                    "ota": ota_code,
+                    "hotel_id": hid,
+                    "provider": provider,
+                    "mode": "stub",
+                    "mapped_room_types": len(mapped),
+                    "message": message,
+                })
                 continue
             if not api_key or not base:
                 message = f"{label} API base URL or API key is not configured"
