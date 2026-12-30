@@ -47,7 +47,7 @@ export default function PricingRecommendationsPage() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="flex h-14 items-center gap-2 border-b px-4">
+      <header className="flex h-14 items-center gap-2 border-b border-gold-100 bg-background px-4 dark:border-border">
         <SidebarTrigger />
         <Separator orientation="vertical" className="h-6" />
         <h1 className="text-lg font-semibold">Pricing recommendations</h1>
@@ -114,7 +114,11 @@ export default function PricingRecommendationsPage() {
                       <TableCell className="font-medium">{String(r.room_type_name)}</TableCell>
                       <TableCell className="text-right tabular-nums">{formatMoney(r.current_rate, hotelCurrency(undefined))}</TableCell>
                       <TableCell className="text-right tabular-nums font-medium">{formatMoney(r.suggested_rate, hotelCurrency(undefined))}</TableCell>
-                      <TableCell><Badge variant="secondary">{String(r.confidence)}</Badge></TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className="border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400">
+                          {String(r.confidence)}
+                        </Badge>
+                      </TableCell>
                       <TableCell className="max-w-[240px] truncate text-xs text-muted-foreground">
                         {Array.isArray((r.rationale as { reasons?: string[] })?.reasons)
                           ? ((r.rationale as { reasons: string[] }).reasons).join(", ")

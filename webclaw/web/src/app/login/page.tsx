@@ -15,9 +15,11 @@ import { Label } from "@/components/ui/label";
 import { useAuth, type User } from "@/lib/auth";
 import { postLoginPath } from "@/lib/auth-routing";
 import { API_BASE } from "@/lib/api";
-import { Building2 } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
+import { BrandLogo } from "@/components/brand-logo";
+import { HOTELPILOT_CORE } from "@/lib/hotelpilot-palette";
 
-const APP_TITLE = process.env.NEXT_PUBLIC_OCUI_TITLE || "HotelPilot Central Admin";
+const APP_TITLE = process.env.NEXT_PUBLIC_OCUI_TITLE || "HotelPilot";
 
 type PublicBranding = {
   brand_name?: string | null;
@@ -29,6 +31,7 @@ type PublicBranding = {
 function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [tenantId, setTenantId] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -120,29 +123,32 @@ function LoginForm() {
   }
 
   const title = branding?.brand_name || APP_TITLE;
-  const accent = branding?.primary_color || undefined;
+  const accent = branding?.primary_color || HOTELPILOT_CORE.forest.hex;
+  const tenantAccent = Boolean(branding?.primary_color);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <Card className="w-full max-w-sm">
+      <Card
+        className="w-full max-w-sm overflow-hidden border-t-4 border-t-primary"
+        style={tenantAccent ? { borderTopColor: accent } : undefined}
+      >
         <CardHeader className="text-center">
-          <div
-            className="mx-auto mb-2 flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl bg-primary/10"
-            style={accent ? { backgroundColor: `${accent}22` } : undefined}
-          >
-            {branding?.logo_url ? (
-              // eslint-disable-next-line @next/next/no-img-element
+          {branding?.logo_url ? (
+            <div
+              className="mx-auto mb-2 flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl bg-primary/10"
+              style={{ backgroundColor: `${accent}22` }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={branding.logo_url} alt="" className="h-10 w-10 object-contain" />
-            ) : (
-              <Building2
-                className="h-6 w-6 text-primary"
-                style={accent ? { color: accent } : undefined}
-              />
-            )}
-          </div>
-          <CardTitle className="text-2xl" style={accent ? { color: accent } : undefined}>
-            {title}
-          </CardTitle>
+            </div>
+          ) : (
+            <BrandLogo variant="stacked" className="mx-auto mb-2 h-28" />
+          )}
+          {branding?.logo_url || branding?.brand_name ? (
+            <CardTitle className="text-2xl" style={tenantAccent ? { color: accent } : undefined}>
+              {title}
+            </CardTitle>
+          ) : null}
           <CardDescription>Sign in to your hotel workspace</CardDescription>
         </CardHeader>
         <CardContent>
@@ -162,17 +168,40 @@ function LoginForm() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                autoComplete="current-password"
-              />
+              <div className="relative">
+                <Input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  autoComplete="current-password"
+                  className="pr-10"
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="absolute right-0 top-0 h-full px-3 text-muted-foreground hover:text-foreground"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  tabIndex={-1}
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </Button>
+              </div>
             </div>
             {error && <p className="text-sm text-destructive">{error}</p>}
-            <Button type="submit" className="w-full" disabled={submitting}>
+            <Button
+              type="submit"
+              className="w-full"
+              disabled={submitting}
+              style={tenantAccent ? { backgroundColor: accent, color: "#fff" } : undefined}
+            >
               {submitting ? "Signing in..." : "Sign in"}
             </Button>
             <div className="space-y-2 border-t pt-4">
@@ -195,7 +224,7 @@ function LoginForm() {
             </div>
             <p className="text-center text-sm text-muted-foreground">
               New property?{" "}
-              <a href="/register" className="text-primary underline">
+              <a href="/register" className="text-gold-700 underline decoration-gold-600/40 hover:text-gold-600 dark:text-gold-400">
                 Register your hotel
               </a>
             </p>

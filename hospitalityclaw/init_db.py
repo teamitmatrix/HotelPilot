@@ -830,9 +830,17 @@ def _migrate_p2b_tables(conn) -> None:
     # Allow master/city folios without a reservation (nullable reservation_id).
     if folio_cols and _is_postgres(conn):
         try:
-            conn.execute(
-                "ALTER TABLE hospitalityclaw_folio ALTER COLUMN reservation_id DROP NOT NULL"
-            )
+            row = conn.execute(
+                """SELECT is_nullable FROM information_schema.columns
+                   WHERE table_schema = current_schema()
+                     AND table_name = 'hospitalityclaw_folio'
+                     AND column_name = 'reservation_id'"""
+            ).fetchone()
+            nullable = str((row[0] if row is not None else "") or "").upper() == "YES"
+            if not nullable:
+                conn.execute(
+                    "ALTER TABLE hospitalityclaw_folio ALTER COLUMN reservation_id DROP NOT NULL"
+                )
         except Exception:
             try:
                 conn.rollback()

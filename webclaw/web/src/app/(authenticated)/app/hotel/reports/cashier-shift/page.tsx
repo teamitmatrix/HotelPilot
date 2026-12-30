@@ -194,7 +194,11 @@ export default function CashierShiftReportPage() {
           {Object.keys(totals.byMethod).length > 2 ? (
             <div className="flex flex-wrap gap-2">
               {Object.entries(totals.byMethod).map(([method, amt]) => (
-                <Badge key={method} variant="secondary" className="capitalize">
+                <Badge
+                  key={method}
+                  variant="outline"
+                  className="capitalize border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
+                >
                   {method}: {formatMoney(amt, currency)}
                 </Badge>
               ))}
@@ -264,7 +268,7 @@ function Kpi({ label, value }: { label: string; value: string }) {
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="text-2xl font-semibold tabular-nums">{value}</div>
+        <div className="text-2xl font-semibold tabular-nums text-gold-700 dark:text-gold-400">{value}</div>
       </CardContent>
     </Card>
   );

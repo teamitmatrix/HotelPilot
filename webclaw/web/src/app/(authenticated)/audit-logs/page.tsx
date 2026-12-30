@@ -99,7 +99,7 @@ export default function AuditLogsPage() {
 
   return (
     <div className="flex flex-col">
-      <header className="flex h-14 items-center gap-4 border-b bg-background px-6">
+      <header className="flex h-14 items-center gap-4 border-b border-gold-100 bg-background px-6 dark:border-border">
         <SidebarTrigger />
         <Separator orientation="vertical" className="h-6" />
         <h1 className="text-lg font-semibold">Audit Logs</h1>
@@ -212,7 +212,7 @@ export default function AuditLogsPage() {
                 <TableRow>
                   <TableCell colSpan={7} className="py-16 text-center">
                     <div className="flex flex-col items-center gap-2">
-                      <ScrollText className="h-8 w-8 text-muted-foreground" />
+                      <ScrollText className="h-8 w-8 text-gold-700 dark:text-gold-400" />
                       <p className="font-medium">No audit events</p>
                       <p className="text-sm text-muted-foreground">
                         Platform actions will appear here as they occur.
@@ -248,7 +248,7 @@ export default function AuditLogsPage() {
                       </TableCell>
                       <TableCell>
                         <div>
-                          <Badge variant="outline" className="capitalize">
+                          <Badge variant="outline" className="capitalize border-gold-600/30 text-gold-700 dark:text-gold-400">
                             {row.action_category}
                           </Badge>
                           <p className="mt-1 text-xs text-muted-foreground">{row.action}</p>
@@ -259,8 +259,12 @@ export default function AuditLogsPage() {
                       </TableCell>
                       <TableCell>
                         <Badge
-                          variant={row.status === "success" ? "default" : "destructive"}
-                          className="capitalize"
+                          variant={row.status === "success" ? "outline" : "destructive"}
+                          className={
+                            row.status === "success"
+                              ? "capitalize border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
+                              : "capitalize"
+                          }
                         >
                           {row.status}
                         </Badge>

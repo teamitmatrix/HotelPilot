@@ -68,7 +68,7 @@ export default function VenuesPage() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="flex h-14 items-center gap-2 border-b px-4">
+      <header className="flex h-14 items-center gap-2 border-b border-gold-100 bg-background px-4 dark:border-border">
         <SidebarTrigger />
         <Separator orientation="vertical" className="h-6" />
         <h1 className="text-lg font-semibold">Spa / venues</h1>
@@ -99,12 +99,12 @@ export default function VenuesPage() {
                       <button
                         key={String(v.id)}
                         type="button"
-                        className={`w-full rounded-md border px-3 py-2 text-left text-sm ${selectedVenue === v.id ? "border-primary bg-muted/40" : ""}`}
+                        className={`w-full rounded-md border px-3 py-2 text-left text-sm ${selectedVenue === v.id ? "border-gold-600 bg-gold-100 dark:border-gold-400 dark:bg-gold-400/15" : ""}`}
                         onClick={() => setSelectedVenue(String(v.id))}
                       >
                         <div className="flex items-center gap-2">
                           <span className="font-medium">{String(v.name)}</span>
-                          <Badge variant="outline" className="capitalize">{String(v.kind)}</Badge>
+                          <Badge variant="outline" className="capitalize border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400">{String(v.kind)}</Badge>
                         </div>
                         <div className="text-xs text-muted-foreground">
                           {(Array.isArray(v.offerings) ? v.offerings.length : 0)} offerings
@@ -238,7 +238,20 @@ export default function VenuesPage() {
                           <div className="text-xs text-muted-foreground">{String(b.offering_title || "")}</div>
                         </TableCell>
                         <TableCell>{String(b.guest_name || "—")}</TableCell>
-                        <TableCell><Badge variant="secondary">{String(b.status)}</Badge></TableCell>
+                        <TableCell>
+                          <Badge
+                            variant="outline"
+                            className={
+                              String(b.status).toLowerCase() === "confirmed" || String(b.status).toLowerCase() === "completed"
+                                ? "border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
+                                : String(b.status).toLowerCase() === "cancelled"
+                                  ? "border-destructive/40 text-destructive"
+                                  : "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
+                            }
+                          >
+                            {String(b.status)}
+                          </Badge>
+                        </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>

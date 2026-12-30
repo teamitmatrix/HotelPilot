@@ -96,6 +96,7 @@ import { useAuth, isHotelUser, isPlatformOperator, isSuperAdmin } from "@/lib/au
 import { hasPermission } from "@/lib/rbac";
 import { useCurrentProfile } from "@/lib/adaptive";
 import { useUIConfig } from "@/lib/ui-config";
+import { BrandLogo } from "@/components/brand-logo";
 import { getListActions } from "@/lib/ui-yaml-to-form";
 import { slugFromListAction, getEntityListUrl } from "@/lib/entity-routing";
 import {
@@ -273,7 +274,7 @@ function SuperAdminNav({
 }) {
   return (
     <SidebarGroup>
-      <SidebarGroupLabel>Platform Management</SidebarGroupLabel>
+      <SidebarGroupLabel className="text-gold-700 dark:text-gold-400">Platform Management</SidebarGroupLabel>
       <SidebarGroupContent>
         <SidebarMenu>
           {SUPERADMIN_NAV.map((item) => {
@@ -281,7 +282,11 @@ function SuperAdminNav({
             const active = isNavActive(pathname, searchParams, item);
             return (
               <SidebarMenuItem key={`${item.label}-${item.href}`}>
-                <SidebarMenuButton asChild isActive={active}>
+                <SidebarMenuButton
+                  asChild
+                  isActive={active}
+                  className="data-[active=true]:before:bg-gold-600 dark:data-[active=true]:before:bg-gold-400"
+                >
                   <Link href={item.href}>
                     <Icon className="h-4 w-4" />
                     <span>{item.label}</span>
@@ -911,10 +916,10 @@ export function AppSidebar() {
     <Sidebar>
       {/* ── Header: context-aware ── */}
       {isSkillMode ? (
-        <SidebarHeader className="border-b border-slate-200 bg-navy-900 px-4 py-3 text-white">
+        <SidebarHeader className="border-b border-forest-800 bg-forest-900 px-4 py-3 text-ivory">
           <Link
             href={homeHref}
-            className="flex items-center gap-2 text-xs text-white/70 hover:text-white transition-colors mb-1"
+            className="flex items-center gap-2 text-xs text-ivory/70 hover:text-ivory transition-colors mb-1"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>
@@ -926,21 +931,23 @@ export function AppSidebar() {
             </span>
           </Link>
           <div className="flex items-center gap-2">
-            <CurrentSkillIcon className="h-5 w-5 text-white" />
+            <CurrentSkillIcon className="h-5 w-5 text-ivory" />
             <span className="text-base font-semibold tracking-tight">
               {currentSkillLabel}
             </span>
           </div>
         </SidebarHeader>
       ) : (
-        <SidebarHeader className="border-b border-slate-200 bg-navy-900 px-4 py-3 text-white">
+        <SidebarHeader className="border-b border-forest-800 bg-forest-900 px-4 py-3 text-ivory">
           <Link href={homeHref} className="flex items-center gap-2">
-            <Building2 className="h-6 w-6 text-white" />
-            <span className="text-lg font-bold tracking-tight leading-tight">
-              {title}
-            </span>
+            <BrandLogo
+              variant="horizontal"
+              tone="dark"
+              className="h-8 max-w-full"
+            />
+            <span className="sr-only">{title}</span>
           </Link>
-          <p className="text-xs text-white/70">
+          <p className="text-xs text-gold-400">
             {hotelOps
               ? "Hotel operations"
               : superAdmin
@@ -1126,7 +1133,7 @@ export function AppSidebar() {
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button className="flex w-full items-center gap-3 rounded-md px-2 py-2 text-left text-sm hover:bg-accent">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-xs font-semibold text-gold-700 dark:text-gold-400">
                 {initials}
               </div>
               <div className="flex-1 truncate">

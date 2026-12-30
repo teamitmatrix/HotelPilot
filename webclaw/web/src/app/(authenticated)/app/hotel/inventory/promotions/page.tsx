@@ -82,7 +82,7 @@ export default function PromotionsPage() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="flex h-14 items-center gap-2 border-b px-4">
+      <header className="flex h-14 items-center gap-2 border-b border-gold-100 bg-background px-4 dark:border-border">
         <SidebarTrigger />
         <Separator orientation="vertical" className="h-6" />
         <h1 className="text-lg font-semibold">Promotions & packages</h1>

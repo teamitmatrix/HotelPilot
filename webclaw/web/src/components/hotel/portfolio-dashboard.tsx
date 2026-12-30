@@ -48,10 +48,10 @@ function KpiCard({
         <CardTitle className="text-sm font-medium text-muted-foreground">
           {label}
         </CardTitle>
-        <div className="text-muted-foreground">{icon}</div>
+        <div className="text-gold-700 dark:text-gold-400">{icon}</div>
       </CardHeader>
       <CardContent>
-        <div className="text-2xl font-bold tracking-tight">{value}</div>
+        <div className="text-2xl font-bold tracking-tight text-gold-700 dark:text-gold-400">{value}</div>
         {subtitle ? (
           <p className="mt-1 text-xs text-muted-foreground">{subtitle}</p>
         ) : null}
@@ -82,7 +82,7 @@ function RevenueByBranchBars({
             </div>
             <div className="h-2.5 overflow-hidden rounded-full bg-muted">
               <div
-                className="h-full rounded-full bg-primary/80 transition-all"
+                className="h-full rounded-full bg-gold-600 transition-all dark:bg-gold-400"
                 style={{ width: `${pct}%` }}
                 title={`${pct}% of top branch`}
               />
@@ -138,7 +138,7 @@ export function PortfolioDashboard() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-2">
-        <Badge variant="secondary" className="gap-1">
+        <Badge variant="outline" className="gap-1 border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400">
           <Building2 className="h-3 w-3" />
           {branches.length} {branches.length === 1 ? "branch" : "branches"}
         </Badge>
@@ -199,11 +199,11 @@ export function PortfolioDashboard() {
             <div className="flex items-end justify-between gap-4">
               <div>
                 <p className="text-sm text-muted-foreground">Combined monthly revenue</p>
-                <p className="text-3xl font-bold tabular-nums">
+                <p className="text-3xl font-bold tabular-nums text-gold-700 dark:text-gold-400">
                   {formatPortfolioMoney(totals.monthly_revenue, currency)}
                 </p>
               </div>
-              <Badge variant="outline">MTD</Badge>
+              <Badge variant="outline" className="border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400">MTD</Badge>
             </div>
             <Table>
               <TableHeader>

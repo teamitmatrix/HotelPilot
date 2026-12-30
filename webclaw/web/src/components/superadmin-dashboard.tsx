@@ -88,11 +88,11 @@ function greeting(): string {
 function ActivityIcon({ kind }: { kind: PlatformActivityEvent["kind"] }) {
   switch (kind) {
     case "hotel":
-      return <Building2 className="h-4 w-4 text-emerald-600" />;
+      return <Building2 className="h-4 w-4 text-forest-700 dark:text-gold-400" />;
     case "billing":
-      return <CreditCard className="h-4 w-4 text-blue-600" />;
+      return <CreditCard className="h-4 w-4 text-gold-700 dark:text-gold-400" />;
     case "security":
-      return <ShieldAlert className="h-4 w-4 text-amber-600" />;
+      return <ShieldAlert className="h-4 w-4 text-gold-600 dark:text-gold-400" />;
     default:
       return <Activity className="h-4 w-4 text-muted-foreground" />;
   }
@@ -105,8 +105,8 @@ function HealthBadge({ health }: { health: PlatformAnalytics["health"] | undefin
       variant="outline"
       className={`gap-1.5 px-2.5 py-1 ${
         operational
-          ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
-          : "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400"
+          ? "border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
+          : "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
       }`}
     >
       {operational ? (
@@ -215,7 +215,7 @@ export function SuperAdminGlobalDashboard() {
 
   return (
     <div className="flex flex-col">
-      <header className="flex h-14 items-center gap-4 border-b bg-background px-6">
+      <header className="flex h-14 items-center gap-4 border-b border-gold-100 bg-background px-6 dark:border-border">
         <SidebarTrigger />
         <Separator orientation="vertical" className="h-6" />
         <h1 className="text-lg font-semibold">Dashboard</h1>
@@ -274,7 +274,7 @@ export function SuperAdminGlobalDashboard() {
                 const Icon = kpi.icon;
                 return (
                   <Link key={kpi.key} href={kpi.href}>
-                    <Card className="kpi-card h-full transition-colors hover:bg-slate-50">
+                    <Card className="kpi-card h-full transition-colors hover:bg-muted/60">
                       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium text-muted-foreground">
                           {kpi.label}
@@ -282,7 +282,7 @@ export function SuperAdminGlobalDashboard() {
                         <Icon className="h-4 w-4 text-muted-foreground" />
                       </CardHeader>
                       <CardContent>
-                        <div className="text-2xl font-bold tracking-tight">{kpi.value}</div>
+                        <div className="text-2xl font-bold tracking-tight text-gold-700 dark:text-gold-400">{kpi.value}</div>
                         <p className="mt-1 text-xs text-muted-foreground">{kpi.hint}</p>
                       </CardContent>
                     </Card>
@@ -326,7 +326,7 @@ export function SuperAdminGlobalDashboard() {
           </div>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-3">
+        <div className="grid items-start gap-6 lg:grid-cols-3">
           {/* Activity log */}
           <Card className="lg:col-span-2">
             <CardHeader className="flex flex-row items-center justify-between pb-3">
@@ -351,7 +351,7 @@ export function SuperAdminGlobalDashboard() {
                 </div>
               ) : (data?.activity?.length ?? 0) > 0 ? (
                 <ul className="divide-y">
-                  {data!.activity.map((ev) => (
+                  {data!.activity.slice(0, 10).map((ev) => (
                     <li key={ev.id} className="flex items-start gap-3 px-6 py-3">
                       <ActivityIcon kind={ev.kind} />
                       <div className="min-w-0 flex-1">
@@ -373,7 +373,7 @@ export function SuperAdminGlobalDashboard() {
           </Card>
 
           {/* System health */}
-          <Card>
+          <Card className="h-fit self-start">
             <CardHeader className="pb-3">
               <CardTitle className="text-base">System Health</CardTitle>
               <p className="text-xs text-muted-foreground mt-0.5">
@@ -390,8 +390,8 @@ export function SuperAdminGlobalDashboard() {
                   variant="secondary"
                   className={
                     data?.health?.database === "ok"
-                      ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
-                      : "bg-amber-500/15 text-amber-700"
+                      ? "bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
+                      : "bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
                   }
                 >
                   {data?.health?.database === "ok" ? "Connected" : "Unavailable"}
@@ -415,8 +415,8 @@ export function SuperAdminGlobalDashboard() {
                   variant="secondary"
                   className={
                     data?.health?.workers === "ok"
-                      ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
-                      : "bg-amber-500/15 text-amber-700"
+                      ? "bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
+                      : "bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
                   }
                 >
                   {data?.health?.workers === "ok" ? "Running" : "Degraded"}
@@ -425,8 +425,8 @@ export function SuperAdminGlobalDashboard() {
               <div
                 className={`flex items-center gap-2 rounded-lg px-3 py-3 text-sm font-medium ${
                   data?.health?.status === "operational"
-                    ? "bg-emerald-500/10 text-emerald-800 dark:text-emerald-300"
-                    : "bg-amber-500/10 text-amber-800 dark:text-amber-300"
+                    ? "bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
+                    : "bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
                 }`}
               >
                 {data?.health?.status === "operational" ? (

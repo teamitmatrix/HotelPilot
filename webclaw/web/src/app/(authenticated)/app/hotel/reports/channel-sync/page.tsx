@@ -300,7 +300,7 @@ export default function ChannelSyncReportPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-semibold">
+                <div className="text-2xl font-semibold text-gold-700 dark:text-gold-400">
                   {summary.sync_events ?? logs.length}
                 </div>
               </CardContent>
@@ -312,7 +312,7 @@ export default function ChannelSyncReportPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-semibold">
+                <div className="text-2xl font-semibold text-gold-700 dark:text-gold-400">
                   {summary.sync_errors ?? 0}
                 </div>
               </CardContent>
@@ -324,7 +324,7 @@ export default function ChannelSyncReportPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-semibold">
+                <div className="text-2xl font-semibold text-gold-700 dark:text-gold-400">
                   {summary.booking_imports ?? imports.length}
                 </div>
               </CardContent>
@@ -336,7 +336,7 @@ export default function ChannelSyncReportPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-semibold">
+                <div className="text-2xl font-semibold text-gold-700 dark:text-gold-400">
                   {summary.linked_reservations ?? 0}
                 </div>
               </CardContent>
@@ -386,8 +386,13 @@ export default function ChannelSyncReportPage() {
                             <TableCell>{row.kind || "—"}</TableCell>
                             <TableCell>
                               <Badge
-                                variant={
-                                  row.status === "error" ? "destructive" : "secondary"
+                                variant={row.status === "error" ? "destructive" : "outline"}
+                                className={
+                                  row.status === "error"
+                                    ? undefined
+                                    : row.status === "success" || row.status === "ok" || row.status === "completed"
+                                      ? "border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
+                                      : "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
                                 }
                               >
                                 {row.status || "—"}

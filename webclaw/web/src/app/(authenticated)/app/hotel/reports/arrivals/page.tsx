@@ -179,7 +179,18 @@ export default function ArrivalsReportPage() {
                           {(r.adults ?? 1) + (r.children ?? 0)}
                         </TableCell>
                         <TableCell>
-                          <Badge variant="secondary">{reservationStatusLabel(r.status)}</Badge>
+                          <Badge
+                            variant="outline"
+                            className={
+                              r.status === "checked_in"
+                                ? "border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
+                                : r.status === "cancelled" || r.status === "no_show"
+                                  ? "border-destructive/40 text-destructive"
+                                  : "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
+                            }
+                          >
+                            {reservationStatusLabel(r.status)}
+                          </Badge>
                         </TableCell>
                       </TableRow>
                     ))
@@ -201,7 +212,7 @@ function Kpi({ label, value }: { label: string; value: number }) {
         <CardTitle className="text-sm font-medium text-muted-foreground">{label}</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="text-2xl font-semibold">{value}</div>
+        <div className="text-2xl font-semibold text-gold-700 dark:text-gold-400">{value}</div>
       </CardContent>
     </Card>
   );

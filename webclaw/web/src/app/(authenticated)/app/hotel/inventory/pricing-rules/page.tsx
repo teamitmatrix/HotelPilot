@@ -198,7 +198,7 @@ export default function PricingRulesPage() {
 
   return (
     <div className="flex flex-col">
-      <header className="flex h-14 items-center gap-4 border-b bg-background px-6">
+      <header className="flex h-14 items-center gap-4 border-b border-gold-100 bg-background px-6 dark:border-border">
         <SidebarTrigger />
         <Separator orientation="vertical" className="h-6" />
         <h1 className="text-lg font-semibold">Dynamic pricing</h1>
@@ -464,11 +464,22 @@ export default function PricingRulesPage() {
                         <div className="min-w-0 flex-1 space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="font-medium">{rule.name}</span>
-                            <Badge variant="outline">P{rule.priority}</Badge>
-                            <Badge variant={rule.rule_kind === "min_los" ? "secondary" : "default"}>
+                            <Badge variant="outline" className="border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400">P{rule.priority}</Badge>
+                            <Badge
+                              variant="outline"
+                              className={
+                                rule.rule_kind === "min_los"
+                                  ? "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
+                                  : "border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
+                              }
+                            >
                               {rule.rule_kind === "min_los" ? "Min stay" : "Occupancy"}
                             </Badge>
-                            {!rule.is_active ? <Badge variant="outline">Off</Badge> : null}
+                            {!rule.is_active ? (
+                              <Badge variant="outline" className="border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400">
+                                Off
+                              </Badge>
+                            ) : null}
                           </div>
                           <p className="text-sm text-muted-foreground">{rule.summary}</p>
                           <p className="text-xs text-muted-foreground">

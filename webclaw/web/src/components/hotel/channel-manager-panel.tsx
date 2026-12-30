@@ -27,10 +27,14 @@ import { ChannelOnboardingWizard } from "@/components/hotel/channel-onboarding-w
 import { cn } from "@/lib/utils";
 import { Loader2, RotateCcw, Sparkles } from "lucide-react";
 
-function statusVariant(status: string): "default" | "secondary" | "outline" {
-  if (status === "connected") return "default";
-  if (status === "error") return "secondary";
-  return "outline";
+function statusClass(status: string): string {
+  if (status === "connected") {
+    return "border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory";
+  }
+  if (status === "error") {
+    return "border-destructive/40 text-destructive";
+  }
+  return "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400";
 }
 
 function formatStamp(value: string | null | undefined) {
@@ -273,7 +277,7 @@ export function ChannelManagerPanel() {
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between gap-2">
                   <CardTitle className="text-base">{ota.label}</CardTitle>
-                  <Badge variant={statusVariant(connection?.status || "disconnected")}>
+                  <Badge variant="outline" className={statusClass(connection?.status || "disconnected")}>
                     {connection?.status || "disconnected"}
                   </Badge>
                 </div>

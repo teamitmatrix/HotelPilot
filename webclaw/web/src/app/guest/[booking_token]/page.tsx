@@ -22,6 +22,7 @@ import {
   type GuestStayPayload,
   type GuestUpsellOffer,
 } from "@/lib/guest-portal-api";
+import { BrandLogo } from "@/components/brand-logo";
 import { Loader2 } from "lucide-react";
 
 const stripeCache = new Map<string, Promise<Stripe | null>>();
@@ -44,6 +45,9 @@ function money(amount: string | number, currency = "USD") {
   }
 }
 
+const fieldClass =
+  "mt-1 w-full rounded-lg border border-gold-100 bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-gold-600 focus:ring-2 focus:ring-gold-400/30 dark:border-border";
+
 function SignaturePad({
   onChange,
 }: {
@@ -57,7 +61,7 @@ function SignaturePad({
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = "#F3F3EE";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     onChange(null);
   }, [onChange]);
@@ -100,7 +104,7 @@ function SignaturePad({
     const ctx = canvasRef.current?.getContext("2d");
     if (!ctx) return;
     const p = pos(e);
-    ctx.strokeStyle = "#111";
+    ctx.strokeStyle = "#223A2B";
     ctx.lineWidth = 2;
     ctx.lineCap = "round";
     ctx.lineTo(p.x, p.y);
@@ -120,7 +124,7 @@ function SignaturePad({
         ref={canvasRef}
         width={600}
         height={180}
-        className="w-full touch-none rounded-lg border border-stone-300 bg-white"
+        className="w-full touch-none rounded-lg border border-gold-100 bg-ivory dark:border-border"
         onMouseDown={start}
         onMouseMove={move}
         onMouseUp={end}
@@ -132,7 +136,7 @@ function SignaturePad({
       <button
         type="button"
         onClick={clear}
-        className="text-sm text-stone-600 underline"
+        className="text-sm text-gold-700 underline dark:text-gold-400"
       >
         Clear signature
       </button>
@@ -195,7 +199,7 @@ function PayForm({
         <button
           type="button"
           onClick={onCancel}
-          className="flex-1 rounded-lg border border-stone-300 px-4 py-2.5 text-sm font-medium"
+          className="flex-1 rounded-lg border border-gold-100 px-4 py-2.5 text-sm font-medium dark:border-border"
           disabled={busy}
         >
           Cancel
@@ -203,7 +207,7 @@ function PayForm({
         <button
           type="submit"
           disabled={!stripe || busy}
-          className="flex-1 rounded-lg bg-stone-900 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+          className="flex-1 rounded-lg bg-forest-800 px-4 py-2.5 text-sm font-semibold text-ivory disabled:opacity-50"
         >
           {busy ? "Processing…" : `Pay ${amountLabel}`}
         </button>
@@ -251,7 +255,7 @@ function GuestPayPanel({
       <button
         type="button"
         onClick={start}
-        className="w-full rounded-xl bg-emerald-700 px-4 py-3 text-sm font-semibold text-white"
+        className="w-full rounded-xl bg-forest-800 px-4 py-3 text-sm font-semibold text-ivory hover:bg-forest-900"
       >
         Pay with card · {money(balance, currency)}
       </button>
@@ -260,8 +264,8 @@ function GuestPayPanel({
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center gap-2 py-8 text-sm text-stone-500">
-        <Loader2 className="h-4 w-4 animate-spin" /> Preparing secure payment…
+      <div className="flex items-center justify-center gap-2 py-8 text-sm text-forest-700 dark:text-gold-100">
+        <Loader2 className="h-4 w-4 animate-spin text-gold-600 dark:text-gold-400" /> Preparing secure payment…
       </div>
     );
   }
@@ -278,7 +282,7 @@ function GuestPayPanel({
   }
 
   return (
-    <div className="rounded-xl border border-stone-200 bg-white p-4">
+    <div className="rounded-xl border border-gold-100 bg-card p-4 dark:border-border">
       <Elements
         stripe={stripeFor(publishableKey)}
         options={{ clientSecret, appearance: { theme: "stripe" } }}
@@ -410,18 +414,18 @@ export default function GuestPortalPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-stone-100">
-        <Loader2 className="h-8 w-8 animate-spin text-stone-500" />
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <Loader2 className="h-8 w-8 animate-spin text-gold-600 dark:text-gold-400" />
       </div>
     );
   }
 
   if (error || !stay) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-stone-100 p-6">
-        <div className="max-w-md rounded-2xl bg-white p-6 text-center shadow-sm">
-          <h1 className="text-xl font-semibold text-stone-900">Link unavailable</h1>
-          <p className="mt-2 text-sm text-stone-600">{error || "Stay not found"}</p>
+      <div className="flex min-h-screen items-center justify-center bg-background p-6">
+        <div className="max-w-md rounded-2xl border border-gold-100 bg-card p-6 text-center shadow-sm dark:border-border">
+          <h1 className="text-xl font-semibold text-forest-800 dark:text-ivory">Link unavailable</h1>
+          <p className="mt-2 text-sm text-forest-700 dark:text-gold-100">{error || "Stay not found"}</p>
         </div>
       </div>
     );
@@ -434,16 +438,17 @@ export default function GuestPortalPage() {
       : stay.status.replace(/_/g, " ");
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-stone-100 to-stone-200 text-stone-900">
-      <header className="border-b border-stone-200/80 bg-white/90 px-4 py-5 backdrop-blur">
+    <div className="min-h-screen bg-gradient-to-b from-forest-50 to-background text-foreground dark:from-forest-900 dark:to-forest-950">
+      <header className="border-b border-gold-100 bg-background/90 px-4 py-5 backdrop-blur dark:border-border">
         <div className="mx-auto max-w-lg">
-          <p className="text-xs font-medium uppercase tracking-wider text-stone-500">
+          <BrandLogo variant="mark" className="mb-3 h-10" />
+          <p className="text-xs font-medium uppercase tracking-wider text-gold-700 dark:text-gold-400">
             Guest portal
           </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight">
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-forest-800 dark:text-ivory">
             {stay.hotel.name || "Your stay"}
           </h1>
-          <p className="mt-1 text-sm text-stone-600">
+          <p className="mt-1 text-sm text-forest-700 dark:text-gold-100">
             Confirmation {stay.confirmation_code} ·{" "}
             <span className="capitalize">{statusLabel}</span>
           </p>
@@ -452,85 +457,85 @@ export default function GuestPortalPage() {
 
       <main className="mx-auto max-w-lg space-y-4 px-4 py-6 pb-24">
         {toast ? (
-          <div className="rounded-xl border border-stone-300 bg-white px-4 py-3 text-sm shadow-sm">
+          <div className="rounded-xl border border-gold-100 bg-card px-4 py-3 text-sm shadow-sm dark:border-border">
             {toast}
           </div>
         ) : null}
 
         {/* Booking summary */}
-        <section className="rounded-2xl bg-white p-5 shadow-sm">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-stone-500">
+        <section className="rounded-2xl border border-gold-100 bg-card p-5 shadow-sm dark:border-border">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-gold-700 dark:text-gold-400">
             Booking summary
           </h2>
           <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
             <div>
-              <dt className="text-stone-500">Guest</dt>
+              <dt className="text-forest-700 dark:text-gold-100">Guest</dt>
               <dd className="font-medium">
                 {stay.guest.first_name} {stay.guest.last_name}
               </dd>
             </div>
             <div>
-              <dt className="text-stone-500">Room</dt>
+              <dt className="text-forest-700 dark:text-gold-100">Room</dt>
               <dd className="font-medium">
                 {stay.stay.room_type}
                 {stay.stay.room_number ? ` · ${stay.stay.room_number}` : ""}
               </dd>
             </div>
             <div>
-              <dt className="text-stone-500">Check-in</dt>
+              <dt className="text-forest-700 dark:text-gold-100">Check-in</dt>
               <dd className="font-medium">
                 {stay.stay.check_in}
-                <span className="block text-xs text-stone-500">
+                <span className="block text-xs text-forest-700 dark:text-gold-100">
                   from {stay.hotel.check_in_time}
                 </span>
               </dd>
             </div>
             <div>
-              <dt className="text-stone-500">Check-out</dt>
+              <dt className="text-forest-700 dark:text-gold-100">Check-out</dt>
               <dd className="font-medium">
                 {stay.stay.check_out}
-                <span className="block text-xs text-stone-500">
+                <span className="block text-xs text-forest-700 dark:text-gold-100">
                   by {stay.hotel.check_out_time}
                 </span>
               </dd>
             </div>
             <div>
-              <dt className="text-stone-500">Nightly rate</dt>
-              <dd className="font-medium">{money(stay.stay.rate, currency)}</dd>
+              <dt className="text-forest-700 dark:text-gold-100">Nightly rate</dt>
+              <dd className="font-medium text-gold-700 dark:text-gold-400">{money(stay.stay.rate, currency)}</dd>
             </div>
             <div>
-              <dt className="text-stone-500">Balance due</dt>
-              <dd className="text-lg font-semibold">
+              <dt className="text-forest-700 dark:text-gold-100">Balance due</dt>
+              <dd className="text-lg font-semibold text-gold-700 dark:text-gold-400">
                 {money(stay.folio.balance, currency)}
               </dd>
             </div>
           </dl>
           {stay.hotel.address ? (
-            <p className="mt-4 text-xs text-stone-500">{stay.hotel.address}</p>
+            <p className="mt-4 text-xs text-forest-700 dark:text-gold-100">{stay.hotel.address}</p>
           ) : null}
         </section>
 
         {upsells.length > 0 &&
         ["reserved", "pre_checked_in", "checked_in"].includes(stay.status) ? (
-          <section className="rounded-2xl bg-white p-5 shadow-sm">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-stone-500">
+          <section className="rounded-2xl border border-gold-100 bg-card p-5 shadow-sm dark:border-border">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-gold-700 dark:text-gold-400">
               Enhance your stay
             </h2>
-            <p className="mt-1 text-sm text-stone-600">
+            <p className="mt-1 text-sm text-forest-700 dark:text-gold-100">
               Optional upgrades — accepted offers are added to your folio.
             </p>
             <ul className="mt-4 space-y-3">
               {upsells.map((offer) => (
                 <li
                   key={offer.id}
-                  className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-stone-200 p-3"
+                  className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-gold-100 p-3 dark:border-border"
                 >
                   <div className="min-w-0">
                     <p className="font-medium">{offer.title}</p>
                     {offer.description ? (
-                      <p className="mt-0.5 text-sm text-stone-600">{offer.description}</p>
+                      <p className="mt-0.5 text-sm text-forest-700 dark:text-gold-100">{offer.description}</p>
                     ) : null}
-                    <p className="mt-1 text-sm font-semibold tabular-nums">
+                    <p className="mt-1 text-sm font-semibold tabular-nums text-gold-700 dark:text-gold-400">
                       {money(offer.amount, currency)}
                     </p>
                   </div>
@@ -538,7 +543,7 @@ export default function GuestPortalPage() {
                     type="button"
                     disabled={Boolean(acceptingOfferId)}
                     onClick={() => onAcceptUpsell(offer.id)}
-                    className="rounded-lg bg-stone-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                    className="rounded-lg bg-forest-800 px-4 py-2 text-sm font-semibold text-ivory disabled:opacity-50"
                   >
                     {acceptingOfferId === offer.id ? "Adding…" : "Add"}
                   </button>
@@ -549,19 +554,19 @@ export default function GuestPortalPage() {
         ) : null}
 
         {/* Folio charges */}
-        <section className="rounded-2xl bg-white p-5 shadow-sm">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-stone-500">
+        <section className="rounded-2xl border border-gold-100 bg-card p-5 shadow-sm dark:border-border">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-gold-700 dark:text-gold-400">
             Folio & charges
           </h2>
           {stay.folio.charges.length === 0 ? (
-            <p className="mt-3 text-sm text-stone-500">No charges posted yet.</p>
+            <p className="mt-3 text-sm text-forest-700 dark:text-gold-100">No charges posted yet.</p>
           ) : (
-            <ul className="mt-3 divide-y divide-stone-100">
+            <ul className="mt-3 divide-y divide-gold-100 dark:divide-border">
               {stay.folio.charges.map((c) => (
                 <li key={c.id} className="flex justify-between gap-3 py-2 text-sm">
                   <span>
                     <span className="font-medium">{c.description}</span>
-                    <span className="mt-0.5 block text-xs text-stone-500">
+                    <span className="mt-0.5 block text-xs text-forest-700 dark:text-gold-100">
                       {c.posting_date} · {c.charge_type}
                     </span>
                   </span>
@@ -590,77 +595,77 @@ export default function GuestPortalPage() {
 
         {/* Pre-arrival registration */}
         {stay.can_pre_register ? (
-          <section className="rounded-2xl bg-white p-5 shadow-sm">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-stone-500">
+          <section className="rounded-2xl border border-gold-100 bg-card p-5 shadow-sm dark:border-border">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-gold-700 dark:text-gold-400">
               Pre-arrival registration
             </h2>
-            <p className="mt-1 text-sm text-stone-600">
+            <p className="mt-1 text-sm text-forest-700 dark:text-gold-100">
               Upload your ID and sign the registration card. Front desk will see you as{" "}
               <strong>Pre-checked in</strong>.
             </p>
             {stay.pre_checked_in ? (
-              <p className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+              <p className="mt-3 rounded-lg border-forest-700/40 bg-forest-50 px-3 py-2 text-sm text-forest-800 dark:bg-forest-800 dark:text-ivory">
                 You are pre-checked in
                 {stay.registration_signed ? " · registration signed" : ""}.
               </p>
             ) : null}
             <form onSubmit={onPreRegister} className="mt-4 space-y-3">
               <div className="grid grid-cols-2 gap-3">
-                <label className="block text-xs font-medium text-stone-600">
+                <label className="block text-xs font-medium text-forest-700 dark:text-gold-100">
                   First name
                   <input
-                    className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                    className={fieldClass}
                     value={form.first_name}
                     onChange={(e) => setForm({ ...form, first_name: e.target.value })}
                     required
                   />
                 </label>
-                <label className="block text-xs font-medium text-stone-600">
+                <label className="block text-xs font-medium text-forest-700 dark:text-gold-100">
                   Last name
                   <input
-                    className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                    className={fieldClass}
                     value={form.last_name}
                     onChange={(e) => setForm({ ...form, last_name: e.target.value })}
                     required
                   />
                 </label>
               </div>
-              <label className="block text-xs font-medium text-stone-600">
+              <label className="block text-xs font-medium text-forest-700 dark:text-gold-100">
                 Email
                 <input
                   type="email"
-                  className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                  className={fieldClass}
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
                 />
               </label>
-              <label className="block text-xs font-medium text-stone-600">
+              <label className="block text-xs font-medium text-forest-700 dark:text-gold-100">
                 Phone
                 <input
-                  className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                  className={fieldClass}
                   value={form.phone}
                   onChange={(e) => setForm({ ...form, phone: e.target.value })}
                 />
               </label>
               <div className="grid grid-cols-2 gap-3">
-                <label className="block text-xs font-medium text-stone-600">
+                <label className="block text-xs font-medium text-forest-700 dark:text-gold-100">
                   Nationality
                   <input
-                    className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                    className={fieldClass}
                     value={form.nationality}
                     onChange={(e) => setForm({ ...form, nationality: e.target.value })}
                   />
                 </label>
-                <label className="block text-xs font-medium text-stone-600">
+                <label className="block text-xs font-medium text-forest-700 dark:text-gold-100">
                   ID / passport #
                   <input
-                    className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                    className={fieldClass}
                     value={form.id_number}
                     onChange={(e) => setForm({ ...form, id_number: e.target.value })}
                   />
                 </label>
               </div>
-              <label className="block text-xs font-medium text-stone-600">
+              <label className="block text-xs font-medium text-forest-700 dark:text-gold-100">
                 ID / passport photo
                 <input
                   type="file"
@@ -671,8 +676,8 @@ export default function GuestPortalPage() {
                 />
               </label>
               <div>
-                <p className="text-xs font-medium text-stone-600">Registration signature</p>
-                <p className="mb-2 text-xs text-stone-500">
+                <p className="text-xs font-medium text-forest-700 dark:text-gold-100">Registration signature</p>
+                <p className="mb-2 text-xs text-forest-700/80 dark:text-gold-100/80">
                   I agree to the hotel registration terms for this stay.
                 </p>
                 <SignaturePad onChange={setSignature} />
@@ -680,19 +685,19 @@ export default function GuestPortalPage() {
               <button
                 type="submit"
                 disabled={busy}
-                className="w-full rounded-xl bg-stone-900 px-4 py-3 text-sm font-semibold text-white disabled:opacity-50"
+                className="w-full rounded-xl bg-forest-800 px-4 py-3 text-sm font-semibold text-ivory disabled:opacity-50"
               >
                 {busy ? "Submitting…" : stay.pre_checked_in ? "Update registration" : "Complete pre-check-in"}
               </button>
             </form>
             {stay.documents.length > 0 ? (
-              <div className="mt-4 border-t border-stone-100 pt-3">
-                <p className="text-xs font-medium text-stone-500">Uploaded documents</p>
+              <div className="mt-4 border-t border-gold-100 pt-3 dark:border-border">
+                <p className="text-xs font-medium text-forest-700 dark:text-gold-100">Uploaded documents</p>
                 <ul className="mt-2 space-y-1 text-sm">
                   {stay.documents.map((d) => (
                     <li key={d.id}>
                       <a
-                        className="text-emerald-800 underline"
+                        className="text-gold-700 underline dark:text-gold-400"
                         href={guestDocumentUrl(token, d.id)}
                         target="_blank"
                         rel="noreferrer"
@@ -709,16 +714,16 @@ export default function GuestPortalPage() {
 
         {/* Checkout request */}
         {stay.can_request_checkout ? (
-          <section className="rounded-2xl bg-white p-5 shadow-sm">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-stone-500">
+          <section className="rounded-2xl border border-gold-100 bg-card p-5 shadow-sm dark:border-border">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-gold-700 dark:text-gold-400">
               Digital checkout
             </h2>
-            <p className="mt-1 text-sm text-stone-600">
+            <p className="mt-1 text-sm text-forest-700 dark:text-gold-100">
               Settle any balance above, then request checkout. Front desk will complete your
               departure.
             </p>
             {stay.checkout_requested ? (
-              <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+              <p className="mt-3 rounded-lg border border-gold-600/40 bg-gold-100 px-3 py-2 text-sm text-gold-700 dark:bg-gold-400/15 dark:text-gold-400">
                 Checkout already requested — waiting for front desk.
               </p>
             ) : (
@@ -726,7 +731,7 @@ export default function GuestPortalPage() {
                 type="button"
                 disabled={busy || Number(stay.folio.balance) > 0}
                 onClick={onCheckoutRequest}
-                className="mt-4 w-full rounded-xl border border-stone-900 px-4 py-3 text-sm font-semibold disabled:opacity-40"
+                className="mt-4 w-full rounded-xl border border-forest-800 px-4 py-3 text-sm font-semibold text-forest-800 disabled:opacity-40 dark:border-gold-400 dark:text-ivory"
               >
                 {Number(stay.folio.balance) > 0
                   ? "Settle balance to request checkout"

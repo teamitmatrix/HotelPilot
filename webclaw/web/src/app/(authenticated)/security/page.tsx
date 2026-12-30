@@ -189,7 +189,7 @@ export default function SecurityPage() {
 
   return (
     <div className="flex flex-col">
-      <header className="flex h-14 items-center gap-4 border-b bg-background px-6">
+      <header className="flex h-14 items-center gap-4 border-b border-gold-100 bg-background px-6 dark:border-border">
         <SidebarTrigger />
         <Separator orientation="vertical" className="h-6" />
         <h1 className="text-lg font-semibold">Security & Backups</h1>
@@ -224,7 +224,7 @@ export default function SecurityPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <Shield className="h-4 w-4" />
+              <Shield className="h-4 w-4 text-gold-700 dark:text-gold-400" />
               Security policy
             </CardTitle>
           </CardHeader>
@@ -482,7 +482,7 @@ export default function SecurityPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <Activity className="h-4 w-4" />
+              <Activity className="h-4 w-4 text-gold-700 dark:text-gold-400" />
               System health & job controls
             </CardTitle>
             <p className="mt-1 text-xs text-muted-foreground">
@@ -510,9 +510,13 @@ export default function SecurityPage() {
                   </div>
                   <div className="flex items-center gap-2">
                     {job.is_paused ? (
-                      <Badge variant="destructive">Paused</Badge>
+                      <Badge className="border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400">
+                        Paused
+                      </Badge>
                     ) : (
-                      <Badge variant="secondary">Running</Badge>
+                      <Badge className="border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory">
+                        Running
+                      </Badge>
                     )}
                     <Button
                       size="sm"
@@ -549,8 +553,11 @@ export default function SecurityPage() {
                         <TableCell className="text-xs">{formatTs(a.created_at)}</TableCell>
                         <TableCell>
                           <Badge
-                            variant={
-                              a.severity === "critical" ? "destructive" : "secondary"
+                            variant={a.severity === "critical" ? "destructive" : "outline"}
+                            className={
+                              a.severity === "critical"
+                                ? undefined
+                                : "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
                             }
                           >
                             {a.severity}
@@ -575,7 +582,7 @@ export default function SecurityPage() {
           <CardHeader className="flex flex-row items-start justify-between gap-4">
             <div>
               <CardTitle className="flex items-center gap-2 text-base">
-                <HardDrive className="h-4 w-4" />
+                <HardDrive className="h-4 w-4 text-gold-700 dark:text-gold-400" />
                 Database backups
               </CardTitle>
               <p className="mt-1 text-xs text-muted-foreground">
@@ -586,7 +593,7 @@ export default function SecurityPage() {
               {snapshotBusy ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
-                <DatabaseBackup className="h-4 w-4" />
+                <DatabaseBackup className="h-4 w-4 text-gold-700 dark:text-gold-400" />
               )}
               Run DB snapshot
             </Button>
@@ -624,8 +631,12 @@ export default function SecurityPage() {
                       <TableCell className="text-xs">{formatBytes(b.size_bytes)}</TableCell>
                       <TableCell>
                         <Badge
-                          variant={b.status === "completed" ? "default" : "destructive"}
-                          className="capitalize"
+                          variant={b.status === "completed" ? "outline" : "destructive"}
+                          className={
+                            b.status === "completed"
+                              ? "capitalize border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
+                              : "capitalize"
+                          }
                         >
                           {b.status}
                         </Badge>

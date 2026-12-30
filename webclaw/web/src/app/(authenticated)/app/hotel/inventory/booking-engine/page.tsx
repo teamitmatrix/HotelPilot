@@ -88,7 +88,7 @@ export default function BookingEngineSettingsPage() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="flex h-14 items-center gap-2 border-b px-4">
+      <header className="flex h-14 items-center gap-2 border-b border-gold-100 bg-background px-4 dark:border-border">
         <SidebarTrigger />
         <Separator orientation="vertical" className="h-6" />
         <h1 className="text-lg font-semibold">Direct booking engine</h1>
@@ -165,7 +165,7 @@ export default function BookingEngineSettingsPage() {
                 />
               </div>
               {publicUrl ? (
-                <div className="flex flex-wrap items-center gap-2 rounded-lg bg-muted/50 p-3 text-sm">
+                <div className="flex flex-wrap items-center gap-2 rounded-lg border border-gold-100 bg-gold-100/50 p-3 text-sm dark:border-border dark:bg-gold-400/15">
                   <span className="truncate font-mono text-xs">{publicUrl}</span>
                   <Button
                     type="button"

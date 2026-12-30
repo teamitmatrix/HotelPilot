@@ -163,7 +163,7 @@ function Kpi({ label, value }: { label: string; value: number }) {
         <CardTitle className="text-sm font-medium text-muted-foreground">{label}</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="text-2xl font-semibold">{value}</div>
+        <div className="text-2xl font-semibold text-gold-700 dark:text-gold-400">{value}</div>
       </CardContent>
     </Card>
   );
@@ -214,7 +214,12 @@ function ActivityTable({
                     {r.check_in} → {r.check_out}
                   </TableCell>
                   <TableCell>
-                    <Badge variant="secondary">{reservationStatusLabel(r.status)}</Badge>
+                    <Badge
+                      variant="outline"
+                      className="border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
+                    >
+                      {reservationStatusLabel(r.status)}
+                    </Badge>
                   </TableCell>
                 </TableRow>
               ))

@@ -37,7 +37,7 @@ function kpiId(kpi: KpiDef): string {
 function severityColor(s?: string) {
   switch (s) {
     case "warning": return "kpi-card-warning";
-    case "success": return "kpi-card-success";
+    case "success": return "border border-border bg-card shadow-sm border-t-4 border-t-forest-700";
     default: return "kpi-card";
   }
 }
@@ -57,7 +57,7 @@ function KpiCard({
 }) {
   return (
     <Card
-      className={`${severityColor(kpi.severity)} ${onClick ? "cursor-pointer hover:bg-slate-50 transition-colors" : ""}`}
+      className={`${severityColor(kpi.severity)} ${onClick ? "cursor-pointer hover:bg-muted/60 transition-colors" : ""}`}
       onClick={onClick}
     >
       <CardHeader className="pb-2">
@@ -71,7 +71,7 @@ function KpiCard({
           <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
         ) : (
           <>
-            <p className="text-2xl font-bold">
+            <p className="text-2xl font-bold text-gold-700 dark:text-gold-400">
               {kpi.type === "currency" && value !== null ? `$${Number(value).toLocaleString()}` : String(value ?? 0)}
             </p>
             {subtitle && <p className="text-xs text-muted-foreground mt-1">{subtitle}</p>}

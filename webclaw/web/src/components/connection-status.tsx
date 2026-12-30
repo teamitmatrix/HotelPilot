@@ -10,12 +10,12 @@ export function ConnectionStatus() {
   const config = {
     connected: {
       icon: Wifi,
-      color: "text-green-500",
+      color: "text-forest-700 dark:text-gold-400",
       label: "Connected — live updates active",
     },
     connecting: {
       icon: Loader2,
-      color: "text-yellow-500 animate-spin",
+      color: "text-gold-600 animate-spin dark:text-gold-400",
       label: "Connecting...",
     },
     disconnected: {

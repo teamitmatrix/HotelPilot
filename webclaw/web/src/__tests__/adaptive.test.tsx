@@ -71,7 +71,7 @@ describe("ProfileSelector", () => {
     const healthCard = Array.from(cards).find((c) =>
       c.textContent?.includes("Healthcare"),
     );
-    expect(healthCard?.className).toContain("border-primary");
+    expect(healthCard?.className).toContain("border-gold-600");
   });
 
   it("auto-selects single-profile categories on click", () => {

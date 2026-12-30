@@ -155,7 +155,7 @@ export default function PartnersPage() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="flex h-14 items-center gap-3 border-b px-4">
+      <header className="flex h-14 items-center gap-3 border-b border-gold-100 bg-background px-4 dark:border-border">
         <SidebarTrigger />
         <div className="flex-1">
           <h2 className="text-2xl font-bold tracking-tight">Partners / resellers</h2>
@@ -178,7 +178,7 @@ export default function PartnersPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <Handshake className="h-4 w-4" />
+              <Handshake className="h-4 w-4 text-gold-700 dark:text-gold-400" />
               New partner
             </CardTitle>
           </CardHeader>
@@ -263,7 +263,12 @@ export default function PartnersPage() {
                         <TableCell>{p.tenant_count}</TableCell>
                         <TableCell>
                           <Badge
-                            variant={p.status === "active" ? "default" : "secondary"}
+                            variant="outline"
+                            className={
+                              p.status === "active"
+                                ? "border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
+                                : "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
+                            }
                           >
                             {p.status}
                           </Badge>

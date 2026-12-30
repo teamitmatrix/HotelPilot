@@ -165,7 +165,7 @@ export default function HotelMaintenancePage() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="flex h-12 shrink-0 items-center gap-2 border-b px-3 sm:h-14 sm:px-4">
+      <header className="flex h-12 shrink-0 items-center gap-2 border-b border-gold-100 bg-background px-3 dark:border-border sm:h-14 sm:px-4">
         <SidebarTrigger className="-ml-1" />
         <Separator orientation="vertical" className="mr-2 h-4" />
         <span className="text-sm font-medium">Maintenance</span>
@@ -297,8 +297,30 @@ export default function HotelMaintenancePage() {
                         </p>
                       </div>
                       <div className="flex flex-wrap gap-1">
-                        <Badge variant="secondary">{o.priority}</Badge>
-                        <Badge variant="outline">{o.status.replace(/_/g, " ")}</Badge>
+                        <Badge
+                          variant={o.priority === "urgent" ? "destructive" : "outline"}
+                          className={
+                            o.priority === "urgent"
+                              ? ""
+                              : o.priority === "high"
+                                ? "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
+                                : "border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
+                          }
+                        >
+                          {o.priority}
+                        </Badge>
+                        <Badge
+                          variant="outline"
+                          className={
+                            o.status === "completed"
+                              ? "border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
+                              : o.status === "cancelled"
+                                ? "border-destructive/40 text-destructive"
+                                : "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
+                          }
+                        >
+                          {o.status.replace(/_/g, " ")}
+                        </Badge>
                       </div>
                     </div>
                     {o.description ? (
@@ -362,7 +384,16 @@ export default function HotelMaintenancePage() {
                   ) : assets.map((a: Record<string, unknown>) => (
                     <div key={String(a.id)} className="flex items-center justify-between rounded-md border px-3 py-2 text-sm">
                       <span className="font-medium">{String(a.name)}{a.code ? ` · ${String(a.code)}` : ""}</span>
-                      <Badge variant="secondary">{String(a.status)}</Badge>
+                      <Badge
+                        variant="outline"
+                        className={
+                          String(a.status) === "operational" || String(a.status) === "active"
+                            ? "border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
+                            : "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
+                        }
+                      >
+                        {String(a.status)}
+                      </Badge>
                     </div>
                   ))}
                 </div>

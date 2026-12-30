@@ -45,7 +45,7 @@ import { HotelUpsellsPanel } from "@/components/hotel/hotel-upsells-panel";
 import { ChannelManagerPanel } from "@/components/hotel/channel-manager-panel";
 import { Loader2 } from "lucide-react";
 
-const TABS = ["property", "staff", "policies", "payments", "notifications", "channels"] as const;
+const TABS = ["property", "staff", "policies", "payments", "notifications", "upsells", "channels", "documents"] as const;
 type SettingsTab = (typeof TABS)[number];
 
 function isSettingsTab(value: string | null): value is SettingsTab {
@@ -230,7 +230,7 @@ export default function HotelSettingsPage() {
   if (!perms.canManageStaff && !perms.canManageHotel) {
     return (
       <div className="flex flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
+        <header className="flex h-14 shrink-0 items-center gap-2 border-b border-gold-100 bg-background px-4 dark:border-border">
           <SidebarTrigger className="-ml-1" />
           <Separator orientation="vertical" className="mr-2 h-4" />
           <h1 className="text-sm font-medium">Hotel settings</h1>
@@ -248,7 +248,7 @@ export default function HotelSettingsPage() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
+      <header className="flex h-14 shrink-0 items-center gap-2 border-b border-gold-100 bg-background px-4 dark:border-border">
         <SidebarTrigger className="-ml-1" />
         <Separator orientation="vertical" className="mr-2 h-4" />
         <h1 className="text-sm font-medium">Hotel settings</h1>
@@ -514,13 +514,16 @@ export default function HotelSettingsPage() {
                 <CardContent className="space-y-4">
                   <div className="flex flex-wrap items-center gap-2 text-sm">
                     <span className="text-muted-foreground">Current tier</span>
-                    <Badge variant="outline">{currentTier}</Badge>
+                    <Badge variant="outline" className="border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400">{currentTier}</Badge>
                     {subStatus ? (
                       <Badge
-                        variant={
-                          subStatus === "active" || subStatus === "trialing"
-                            ? "default"
-                            : "secondary"
+                        variant="outline"
+                        className={
+                          subStatus === "active"
+                            ? "border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
+                            : subStatus === "trialing"
+                              ? "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
+                              : "border-destructive/40 text-destructive"
                         }
                       >
                         {subStatus}

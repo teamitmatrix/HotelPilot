@@ -83,7 +83,7 @@ export default function GroupsPage() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="flex h-14 items-center gap-2 border-b px-4">
+      <header className="flex h-14 items-center gap-2 border-b border-gold-100 bg-background px-4 dark:border-border">
         <SidebarTrigger />
         <Separator orientation="vertical" className="h-6" />
         <h1 className="text-lg font-semibold">Groups</h1>
@@ -146,7 +146,20 @@ export default function GroupsPage() {
                       <TableCell className="text-sm">
                         {String(g.check_in)} → {String(g.check_out)}
                       </TableCell>
-                      <TableCell><Badge variant="secondary">{String(g.status)}</Badge></TableCell>
+                      <TableCell>
+                        <Badge
+                          variant="outline"
+                          className={
+                            String(g.status) === "cancelled"
+                              ? "border-destructive/40 text-destructive"
+                              : ["confirmed", "definite", "active"].includes(String(g.status))
+                                ? "border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
+                                : "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
+                          }
+                        >
+                          {String(g.status)}
+                        </Badge>
+                      </TableCell>
                       <TableCell className="text-right tabular-nums">{String(g.allotment_total ?? 0)}</TableCell>
                       <TableCell className="text-right tabular-nums">{String(g.rooming_count ?? 0)}</TableCell>
                     </TableRow>
@@ -243,7 +256,18 @@ export default function GroupsPage() {
             <div className="space-y-4">
               <div className="flex flex-wrap gap-2 text-sm text-muted-foreground">
                 <span>{detail.check_in} → {detail.check_out}</span>
-                <Badge>{detail.status}</Badge>
+                <Badge
+                  variant="outline"
+                  className={
+                    String(detail.status) === "cancelled"
+                      ? "border-destructive/40 text-destructive"
+                      : ["confirmed", "definite", "active"].includes(String(detail.status))
+                        ? "border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
+                        : "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
+                  }
+                >
+                  {detail.status}
+                </Badge>
                 {detail.company_name ? <span>{detail.company_name}</span> : null}
               </div>
               <div className="flex gap-2">

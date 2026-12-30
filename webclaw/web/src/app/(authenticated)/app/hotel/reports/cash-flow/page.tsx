@@ -115,11 +115,11 @@ export default function CashFlowReportPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <Card>
               <CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">Net cash</CardTitle></CardHeader>
-              <CardContent><div className="text-2xl font-semibold tabular-nums">{formatMoney(q.data?.net_cash ?? q.data?.net_change, currency)}</div></CardContent>
+              <CardContent><div className="text-2xl font-semibold tabular-nums text-gold-700 dark:text-gold-400">{formatMoney(q.data?.net_cash ?? q.data?.net_change, currency)}</div></CardContent>
             </Card>
             <Card>
               <CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">Operating total</CardTitle></CardHeader>
-              <CardContent><div className="text-2xl font-semibold tabular-nums">{formatMoney(q.data?.operating_total, currency)}</div></CardContent>
+              <CardContent><div className="text-2xl font-semibold tabular-nums text-gold-700 dark:text-gold-400">{formatMoney(q.data?.operating_total, currency)}</div></CardContent>
             </Card>
           </div>
           <Section title="Operating" rows={operating} />

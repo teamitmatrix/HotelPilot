@@ -131,7 +131,7 @@ export default function HotelRevenuePage() {
 
   return (
     <div className="flex flex-col">
-      <header className="flex h-14 items-center gap-4 border-b bg-background px-6">
+      <header className="flex h-14 items-center gap-4 border-b border-gold-100 bg-background px-6 dark:border-border">
         <SidebarTrigger />
         <Separator orientation="vertical" className="h-6" />
         <h1 className="text-lg font-semibold">Revenue</h1>
@@ -181,10 +181,10 @@ export default function HotelRevenuePage() {
                   <CardTitle className="text-sm font-medium text-muted-foreground">
                     Collected revenue
                   </CardTitle>
-                  <CircleDollarSign className="h-4 w-4 text-muted-foreground" />
+                  <CircleDollarSign className="h-4 w-4 text-gold-700 dark:text-gold-400" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">
+                  <div className="text-2xl font-bold text-gold-700 dark:text-gold-400">
                     {hasTotals ? formatMoney(revenueTotal, currency) : "—"}
                   </div>
                   <p className="mt-1 text-xs text-muted-foreground">All-time posted guest payments</p>
@@ -197,7 +197,7 @@ export default function HotelRevenuePage() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">
+                  <div className="text-2xl font-bold text-gold-700 dark:text-gold-400">
                     {hasTotals ? formatMoney(chargesTotal, currency) : "—"}
                   </div>
                   <p className="mt-1 text-xs text-muted-foreground">Room, tax, and other charges</p>
@@ -210,7 +210,7 @@ export default function HotelRevenuePage() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">
+                  <div className="text-2xl font-bold text-gold-700 dark:text-gold-400">
                     {hasTotals ? formatMoney(outstandingTotal, currency) : "—"}
                   </div>
                   <p className="mt-1 text-xs text-muted-foreground">Open folio balances</p>
@@ -257,7 +257,16 @@ export default function HotelRevenuePage() {
                               {b.check_in} → {b.check_out}
                             </TableCell>
                             <TableCell>
-                              <Badge variant="secondary" className="capitalize">
+                              <Badge
+                                variant="outline"
+                                className={
+                                  b.reservation_status === "checked_out" || b.reservation_status === "checked_in"
+                                    ? "capitalize border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
+                                    : b.reservation_status === "cancelled" || b.reservation_status === "no_show"
+                                      ? "capitalize border-destructive/40 text-destructive"
+                                      : "capitalize border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
+                                }
+                              >
                                 {statusLabel(b.reservation_status)}
                               </Badge>
                               {b.folio_status ? (

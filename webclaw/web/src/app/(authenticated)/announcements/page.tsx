@@ -253,7 +253,7 @@ export default function AnnouncementsPage() {
 
   return (
     <div className="flex flex-col">
-      <header className="flex h-14 items-center gap-4 border-b bg-background px-6">
+      <header className="flex h-14 items-center gap-4 border-b border-gold-100 bg-background px-6 dark:border-border">
         <SidebarTrigger />
         <Separator orientation="vertical" className="h-6" />
         <h1 className="text-lg font-semibold">Announcements</h1>
@@ -309,7 +309,7 @@ export default function AnnouncementsPage() {
                   <TableRow>
                     <TableCell colSpan={6} className="py-16 text-center">
                       <div className="flex flex-col items-center gap-2">
-                        <Megaphone className="h-8 w-8 text-muted-foreground" />
+                        <Megaphone className="h-8 w-8 text-gold-700 dark:text-gold-400" />
                         <p className="font-medium">No announcements yet</p>
                         <p className="text-sm text-muted-foreground">
                           Create a maintenance banner or email broadcast for hotel owners.
@@ -332,14 +332,14 @@ export default function AnnouncementsPage() {
                       <TableCell className="capitalize text-sm">{row.channel}</TableCell>
                       <TableCell>
                         <Badge
-                          variant={
+                          variant="outline"
+                          className={
                             row.status === "published"
-                              ? "default"
+                              ? "capitalize border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
                               : row.status === "draft"
-                                ? "secondary"
-                                : "outline"
+                                ? "capitalize border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
+                                : "capitalize"
                           }
-                          className="capitalize"
                         >
                           {row.status}
                         </Badge>

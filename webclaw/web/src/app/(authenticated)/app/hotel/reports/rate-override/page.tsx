@@ -104,7 +104,7 @@ export default function RateOverrideReportPage() {
               <CardTitle className="text-sm font-medium text-muted-foreground">Lines</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-semibold tabular-nums">{String(summary.lines ?? 0)}</div>
+              <div className="text-2xl font-semibold tabular-nums text-gold-700 dark:text-gold-400">{String(summary.lines ?? 0)}</div>
             </CardContent>
           </Card>
           <Card>

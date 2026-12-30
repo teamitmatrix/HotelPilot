@@ -148,7 +148,7 @@ export function ProfileSelector({
               key={cat.key}
               className={`cursor-pointer transition-all hover:-translate-y-0.5 hover:shadow-md ${
                 hasSelection
-                  ? "border-primary bg-primary/5 ring-2 ring-primary/20"
+                  ? "border-gold-600 bg-accent/70 ring-2 ring-gold-600/25"
                   : "hover:border-muted-foreground/50"
               }`}
               onClick={() => handleCategoryClick(cat)}
@@ -160,7 +160,7 @@ export function ProfileSelector({
                     <div className="flex items-center gap-2">
                       <p className="font-medium text-sm">{cat.label}</p>
                       {hasSelection && (
-                        <Check className="h-4 w-4 text-primary shrink-0" />
+                        <Check className="h-4 w-4 text-gold-700 dark:text-gold-400 shrink-0" />
                       )}
                     </div>
                     <p className="text-xs text-muted-foreground mt-0.5">
@@ -213,7 +213,7 @@ export function ProfileSelector({
               key={p.key}
               className={`cursor-pointer transition-all hover:-translate-y-0.5 hover:shadow-md ${
                 isSelected
-                  ? "border-primary bg-primary/5 ring-2 ring-primary/20"
+                  ? "border-gold-600 bg-accent/70 ring-2 ring-gold-600/25"
                   : "hover:border-muted-foreground/50"
               }`}
               onClick={() => onSelect(p.key)}
@@ -226,7 +226,7 @@ export function ProfileSelector({
                   <div className="flex items-center gap-2">
                     <p className="font-medium text-sm">{p.display_name}</p>
                     {isSelected && (
-                      <Check className="h-4 w-4 text-primary shrink-0" />
+                      <Check className="h-4 w-4 text-gold-700 dark:text-gold-400 shrink-0" />
                     )}
                   </div>
                   <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">

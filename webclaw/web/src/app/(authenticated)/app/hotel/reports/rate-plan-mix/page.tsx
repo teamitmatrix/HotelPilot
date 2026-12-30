@@ -116,7 +116,7 @@ export default function RatePlanMixReportPage() {
                   <CardTitle className="text-sm font-medium text-muted-foreground">{c.label}</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-semibold tabular-nums">{c.value}</div>
+                  <div className="text-2xl font-semibold tabular-nums text-gold-700 dark:text-gold-400">{c.value}</div>
                 </CardContent>
               </Card>
             ))}

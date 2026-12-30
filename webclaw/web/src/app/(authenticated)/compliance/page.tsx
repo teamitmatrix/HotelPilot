@@ -158,7 +158,7 @@ export default function CompliancePage() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="flex h-14 items-center gap-3 border-b px-4">
+      <header className="flex h-14 items-center gap-3 border-b border-gold-100 bg-background px-4 dark:border-border">
         <SidebarTrigger />
         <div className="flex-1">
           <h2 className="text-2xl font-bold tracking-tight">Compliance</h2>
@@ -181,7 +181,7 @@ export default function CompliancePage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <Scale className="h-4 w-4" />
+              <Scale className="h-4 w-4 text-gold-700 dark:text-gold-400" />
               Retention policy
             </CardTitle>
           </CardHeader>
@@ -337,9 +337,29 @@ export default function CompliancePage() {
                         <TableCell>{r.subject_email}</TableCell>
                         <TableCell>{r.hotel_name || r.tenant_id}</TableCell>
                         <TableCell>
-                          <Badge variant="outline">{r.request_type}</Badge>
+                          <Badge
+                            variant="outline"
+                            className="border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
+                          >
+                            {r.request_type}
+                          </Badge>
                         </TableCell>
-                        <TableCell>{r.status}</TableCell>
+                        <TableCell>
+                          <Badge
+                            variant={
+                              r.status === "rejected" ? "destructive" : "outline"
+                            }
+                            className={
+                              r.status === "rejected"
+                                ? ""
+                                : r.status === "completed"
+                                  ? "border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
+                                  : "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
+                            }
+                          >
+                            {r.status}
+                          </Badge>
+                        </TableCell>
                         <TableCell>{formatTs(r.updated_at)}</TableCell>
                         <TableCell className="space-x-1">
                           {r.status === "open" && (

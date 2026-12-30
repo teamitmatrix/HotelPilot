@@ -20,7 +20,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useAuth, type User } from "@/lib/auth";
+import { useAuth, isPlatformOperator, type User } from "@/lib/auth";
 import { roleLabel } from "@/lib/auth-routing";
 import { useToast } from "@/components/toast-provider";
 import { hasPermission } from "@/lib/rbac";
@@ -62,7 +62,13 @@ export function HotelContextBar() {
   const [pending, setPending] = useState<string | null>(null);
   const activeId = useActivePropertyId();
 
-  const isOwner = Boolean(user && isGroupOwnerRole(user));
+  const isOwner = Boolean(
+    user &&
+      !user.is_superadmin &&
+      !user.is_impersonating &&
+      !isPlatformOperator(user) &&
+      isGroupOwnerRole(user),
+  );
 
   const ownerPropsQ = useQuery({
     queryKey: ["owner-properties", user?.user_id],
@@ -158,7 +164,7 @@ export function HotelContextBar() {
   }
 
   return (
-    <div className="flex h-12 shrink-0 items-center gap-3 border-b border-border bg-background px-4 text-foreground">
+    <div className="flex h-12 shrink-0 items-center gap-3 border-b border-gold-100 bg-background px-4 text-foreground dark:border-border">
       {showDropdown ? (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -170,9 +176,9 @@ export function HotelContextBar() {
               aria-label="Switch property"
             >
               {isAll ? (
-                <Layers className="h-4 w-4" />
+                <Layers className="h-4 w-4 text-gold-700 dark:text-gold-400" />
               ) : (
-                <Building2 className="h-4 w-4" />
+                <Building2 className="h-4 w-4 text-gold-700 dark:text-gold-400" />
               )}
               <span className="max-w-[260px] truncate">{hotelName}</span>
               <ChevronsUpDown className="h-3.5 w-3.5 text-muted-foreground" />
@@ -252,7 +258,7 @@ export function HotelContextBar() {
         </DropdownMenu>
       ) : (
         <div className="flex items-center gap-2 text-sm font-medium">
-          <Building2 className="h-4 w-4 text-muted-foreground" />
+          <Building2 className="h-4 w-4 text-gold-700 dark:text-gold-400" />
           <span className="max-w-[260px] truncate">{hotelName}</span>
         </div>
       )}

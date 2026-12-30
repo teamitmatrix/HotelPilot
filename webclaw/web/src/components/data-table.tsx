@@ -180,13 +180,13 @@ function DateTimeCell({ value }: { value: unknown }) {
 
 // Map UI.yaml color names to Tailwind class strings
 const COLOR_NAME_MAP: Record<string, string> = {
-  blue:   "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
-  green:  "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
+  blue:   "border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory",
+  green:  "border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory",
   red:    "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
-  orange: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400",
-  yellow: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400",
+  orange: "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400",
+  yellow: "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400",
   gray:   "bg-muted text-muted-foreground",
-  purple: "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400",
+  purple: "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400",
 };
 
 function getStatusStyle(status: string, entityColors?: Record<string, string>): string {
@@ -204,7 +204,7 @@ function getStatusStyle(status: string, entityColors?: Record<string, string>): 
   }
   // Submitted / Active / navy
   if (s === "submitted" || s === "active" || s === "1") {
-    return "bg-navy-900/10 text-navy-900 dark:bg-slate-800 dark:text-slate-200";
+    return "border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory";
   }
   // Cancelled / Suspended / red
   if (s === "cancelled" || s === "canceled" || s === "inactive" || s === "suspended" || s === "2") {
@@ -212,7 +212,7 @@ function getStatusStyle(status: string, entityColors?: Record<string, string>): 
   }
   // Paid / Completed / Closed / green
   if (s === "paid" || s === "completed" || s === "closed" || s === "approved" || s === "resolved") {
-    return "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300";
+    return "border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory";
   }
   // Overdue / Unpaid / Past Due / Expired — accent red warning
   if (
@@ -227,7 +227,7 @@ function getStatusStyle(status: string, entityColors?: Record<string, string>): 
   }
   // Open / Pending / In Progress / yellow
   if (s === "open" || s === "pending" || s === "in progress" || s === "in_progress" || s === "working") {
-    return "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400";
+    return "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400";
   }
   // Default fallback
   return "";
@@ -279,7 +279,7 @@ function IdCell({ value }: { value: unknown }) {
         }}
         className="hover:text-foreground"
       >
-        {copied ? <Check className="h-3 w-3 text-green-500" /> : <Copy className="h-3 w-3" />}
+        {copied ? <Check className="h-3 w-3 text-gold-700 dark:text-gold-400" /> : <Copy className="h-3 w-3" />}
       </button>
     </span>
   );
@@ -537,7 +537,7 @@ export function DataTable({ data, onRowClick, exportFilename, entityDef, statusC
       {/* Desktop Table */}
       <div className="hidden md:block rounded-md border">
         <Table>
-          <TableHeader className="sticky top-0 z-10 bg-slate-100">
+          <TableHeader className="sticky top-0 z-10 bg-gold-100 dark:bg-card">
             {table.getHeaderGroups().map((hg) => (
               <TableRow key={hg.id}>
                 {hg.headers.map((header) => {

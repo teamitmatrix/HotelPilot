@@ -159,15 +159,27 @@ export default function HotelBranchesPage() {
   function statusBadge(status?: string | null) {
     const value = (status || "active").toLowerCase();
     if (value === "closed") {
-      return <Badge variant="secondary">Closed</Badge>;
+      return (
+        <Badge variant="outline" className="border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400">
+          Closed
+        </Badge>
+      );
     }
     if (value === "suspended") {
-      return <Badge variant="warning">Suspended</Badge>;
+      return (
+        <Badge variant="outline" className="border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400">
+          Suspended
+        </Badge>
+      );
     }
     if (value === "cancelled") {
-      return <Badge variant="outline">Cancelled</Badge>;
+      return <Badge variant="outline" className="border-destructive/40 text-destructive">Cancelled</Badge>;
     }
-    return <Badge variant="default">Active</Badge>;
+    return (
+      <Badge variant="outline" className="border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory">
+        Active
+      </Badge>
+    );
   }
 
   if (!perms.canManageHotel) {
@@ -187,7 +199,7 @@ export default function HotelBranchesPage() {
 
   return (
     <div className="flex flex-col">
-      <header className="flex h-14 items-center gap-4 border-b bg-background px-6">
+      <header className="flex h-14 items-center gap-4 border-b border-gold-100 bg-background px-6 dark:border-border">
         <SidebarTrigger />
         <Separator orientation="vertical" className="h-6" />
         <h1 className="text-lg font-semibold">Branches</h1>

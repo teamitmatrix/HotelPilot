@@ -34,8 +34,8 @@ export function ChannelSyncAlertBanner() {
     "Channel sync needs attention";
 
   return (
-    <div className="flex flex-wrap items-center gap-3 border-b border-amber-500/40 bg-amber-500/10 px-4 py-2 text-sm text-amber-950 dark:text-amber-100">
-      <AlertTriangle className="h-4 w-4 shrink-0" />
+    <div className="flex flex-wrap items-center gap-3 border-b border-gold-600/40 bg-gold-100 px-4 py-2 text-sm text-forest-800 dark:border-gold-400/30 dark:bg-gold-400/15 dark:text-ivory">
+      <AlertTriangle className="h-4 w-4 shrink-0 text-gold-700 dark:text-gold-400" />
       <div className="min-w-0 flex-1">
         <span className="font-medium">OTA sync issue</span>
         <span className="mx-1.5 text-muted-foreground">·</span>

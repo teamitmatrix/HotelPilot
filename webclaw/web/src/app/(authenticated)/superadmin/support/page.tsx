@@ -65,9 +65,20 @@ function DateParse(iso: string) {
 }
 
 function statusBadge(status: string) {
-  if (status === "open") return <Badge>Open</Badge>;
-  if (status === "in_progress") return <Badge variant="secondary">In progress</Badge>;
-  if (status === "waiting") return <Badge variant="outline">Waiting</Badge>;
+  if (status === "open" || status === "in_progress") {
+    return (
+      <Badge className="border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory">
+        {status === "open" ? "Open" : "In progress"}
+      </Badge>
+    );
+  }
+  if (status === "waiting") {
+    return (
+      <Badge className="border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400">
+        Waiting
+      </Badge>
+    );
+  }
   if (status === "resolved") return <Badge variant="outline">Resolved</Badge>;
   if (status === "closed") return <Badge variant="outline">Closed</Badge>;
   return <Badge variant="outline">{status}</Badge>;
@@ -75,7 +86,13 @@ function statusBadge(status: string) {
 
 function priorityBadge(priority: string) {
   if (priority === "urgent") return <Badge variant="destructive">Urgent</Badge>;
-  if (priority === "high") return <Badge variant="warning">High</Badge>;
+  if (priority === "high") {
+    return (
+      <Badge className="border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400">
+        High
+      </Badge>
+    );
+  }
   if (priority === "low") return <Badge variant="outline">Low</Badge>;
   return <Badge variant="secondary">Normal</Badge>;
 }
@@ -188,7 +205,7 @@ export default function SupportPage() {
 
   return (
     <div className="flex flex-col">
-      <header className="flex h-14 items-center gap-4 border-b bg-background px-6">
+      <header className="flex h-14 items-center gap-4 border-b border-gold-100 bg-background px-6 dark:border-border">
         <SidebarTrigger />
         <Separator orientation="vertical" className="h-6" />
         <h1 className="text-lg font-semibold">Support & Tickets</h1>
@@ -267,7 +284,7 @@ export default function SupportPage() {
                 <TableRow>
                   <TableCell colSpan={6}>
                     <div className="flex flex-col items-center justify-center gap-2 py-10 text-center">
-                      <Ticket className="h-8 w-8 text-muted-foreground" />
+                      <Ticket className="h-8 w-8 text-gold-700 dark:text-gold-400" />
                       <p className="font-medium">No tickets in this view</p>
                       <p className="max-w-sm text-sm text-muted-foreground">
                         Create a ticket for a hotel or change the status filter.
@@ -286,7 +303,7 @@ export default function SupportPage() {
                     <TableCell>
                       <Link
                         href={`/properties/${t.tenant_id}`}
-                        className="text-primary hover:underline"
+                        className="font-medium text-gold-700 hover:underline dark:text-gold-400"
                         onClick={(e) => e.stopPropagation()}
                       >
                         {t.hotel_name || t.tenant_id}

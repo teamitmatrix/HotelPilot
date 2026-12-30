@@ -587,7 +587,7 @@ export function OperatorDashboard() {
 
   return (
     <div className="flex flex-col">
-      <header className="flex h-14 items-center gap-4 border-b bg-background px-6">
+      <header className="flex h-14 items-center gap-4 border-b border-gold-100 bg-background px-6 dark:border-border">
         <SidebarTrigger />
         <Separator orientation="vertical" className="h-6" />
         <h1 className="text-lg font-semibold">
@@ -610,7 +610,10 @@ export function OperatorDashboard() {
             <p className="text-muted-foreground">{subtitle}</p>
           </div>
           {portfolioMode ? (
-            <Badge variant="outline" className="gap-1">
+            <Badge
+              variant="outline"
+              className="gap-1 border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
+            >
               Consolidated
             </Badge>
           ) : hotelOps ? (
@@ -646,21 +649,21 @@ export function OperatorDashboard() {
           <>
         {/* Onboarding Banner */}
         {showOnboarding && !hotelOps && (
-          <div className="relative overflow-hidden rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 p-6 text-white shadow-lg">
+          <div className="relative overflow-hidden rounded-xl bg-gradient-to-r from-forest-800 to-forest-900 p-6 text-ivory shadow-lg">
             <button
               onClick={handleDismissOnboarding}
-              className="absolute top-3 right-3 rounded-full p-1 text-white/70 hover:text-white hover:bg-white/10 transition-colors"
+              className="absolute top-3 right-3 rounded-full p-1 text-ivory/70 hover:text-ivory hover:bg-ivory/10 transition-colors"
               aria-label="Dismiss"
             >
               <X className="h-4 w-4" />
             </button>
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/15">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gold-400/20">
                 <Rocket className="h-6 w-6" />
               </div>
               <div className="flex-1">
                 <h3 className="text-lg font-semibold">Welcome to HotelPilot!</h3>
-                <p className="text-sm text-white/80 mt-1">
+                <p className="text-sm text-ivory/80 mt-1">
                   Get started by loading demo data or setting up your first property.
                 </p>
               </div>
@@ -668,7 +671,7 @@ export function OperatorDashboard() {
                 <Button
                   onClick={handleLoadDemoData}
                   disabled={demoLoading}
-                  className="bg-white text-blue-700 hover:bg-white/90 shadow-sm"
+                  className="bg-ivory text-forest-800 hover:bg-ivory/90 shadow-sm"
                 >
                   {demoLoading ? (
                     <>
@@ -685,14 +688,14 @@ export function OperatorDashboard() {
                 <Button
                   variant="outline"
                   onClick={handleDismissOnboarding}
-                  className="bg-transparent border-white/30 text-white hover:bg-white/10 hover:text-white"
+                  className="bg-transparent border-ivory/30 text-ivory hover:bg-ivory/10 hover:text-ivory"
                 >
                   Start Fresh
                 </Button>
               </div>
             </div>
-            <div className="absolute -top-6 -right-6 h-24 w-24 rounded-full bg-white/5" />
-            <div className="absolute -bottom-4 -left-4 h-16 w-16 rounded-full bg-white/5" />
+            <div className="absolute -top-6 -right-6 h-24 w-24 rounded-full bg-gold-400/10" />
+            <div className="absolute -bottom-4 -left-4 h-16 w-16 rounded-full bg-gold-400/10" />
           </div>
         )}
 
@@ -729,7 +732,7 @@ export function OperatorDashboard() {
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             {visibleKpis.map((kpi, i) => (
               <Link key={i} href={kpi.href || `/skills/${kpi.skill}`}>
-                <Card className={`${severityBorderColor(kpi.severity)} transition-colors hover:bg-slate-50 cursor-pointer h-full`}>
+                <Card className={`${severityBorderColor(kpi.severity)} transition-colors hover:bg-muted/60 cursor-pointer h-full`}>
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium text-muted-foreground">
                       {kpi.label}
@@ -737,7 +740,7 @@ export function OperatorDashboard() {
                     {resolveIcon(kpi.icon)}
                   </CardHeader>
                   <CardContent>
-                    <div className="text-2xl font-bold">
+                    <div className="text-2xl font-bold text-gold-700 dark:text-gold-400">
                       {kpi.type === "currency" && kpi.value !== null
                         ? formatCurrency(kpi.value)
                         : kpi.value !== null
@@ -778,13 +781,13 @@ export function OperatorDashboard() {
         {warningKpis.length > 0 && (
           <div className="space-y-3">
             <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4 text-amber-500" />
+              <AlertTriangle className="h-4 w-4 text-gold-700 dark:text-gold-400" />
               Needs Attention
             </h3>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {warningKpis.map((kpi, i) => (
                 <Link key={i} href={kpi.href || `/skills/${kpi.skill}`}>
-                  <Card className="kpi-card-warning transition-colors hover:bg-slate-50 cursor-pointer">
+                  <Card className="kpi-card-warning transition-colors hover:bg-muted/60 cursor-pointer">
                     <CardContent className="pt-4 pb-3">
                       <div className="flex items-center justify-between">
                         <div>

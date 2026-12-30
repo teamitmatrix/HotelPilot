@@ -238,28 +238,28 @@ export const BOARD_STATUS_FILTERS: { value: RoomStatus | "all"; label: string }[
 ];
 
 export const ROOM_STATUS_CLASS: Record<RoomStatus, string> = {
-  vacant: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200",
-  occupied: "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-200",
-  dirty: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200",
+  vacant: "border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory",
+  occupied: "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400",
+  dirty: "border-gold-600 bg-gold-400/25 text-gold-700 dark:bg-gold-400/25 dark:text-gold-400",
   out_of_order: "border border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-200",
 };
 
 /** High-contrast badges for housekeeping cards (outdoor / dim-screen readability). */
 export const HOUSEKEEPING_STATUS_BADGE: Record<RoomStatus, string> = {
   vacant:
-    "border border-emerald-700/30 bg-emerald-600 font-semibold text-white shadow-sm dark:bg-emerald-500",
+    "border border-forest-800/40 bg-forest-800 font-semibold text-ivory shadow-sm dark:bg-forest-700",
   occupied:
-    "border border-blue-700/30 bg-blue-600 font-semibold text-white shadow-sm dark:bg-blue-500",
+    "border border-gold-700/40 bg-gold-600 font-semibold text-ivory shadow-sm dark:bg-gold-400 dark:text-forest-950",
   dirty: "border border-red-800/40 bg-red-600 font-semibold text-white shadow-sm dark:bg-red-500",
   out_of_order:
-    "border border-amber-900/40 bg-amber-500 font-semibold text-amber-950 shadow-sm dark:bg-amber-400 dark:text-amber-950",
+    "border border-gold-700/40 bg-gold-400 font-semibold text-forest-950 shadow-sm dark:bg-gold-400 dark:text-forest-950",
 };
 
 export const HOUSEKEEPING_CARD_RING: Record<RoomStatus, string> = {
-  vacant: "border-emerald-500/50 dark:border-emerald-600",
-  occupied: "border-blue-500/40 dark:border-blue-700",
+  vacant: "border-forest-700/50 dark:border-forest-600",
+  occupied: "border-gold-600/50 dark:border-gold-400",
   dirty: "border-red-500/60 dark:border-red-700",
-  out_of_order: "border-amber-500/70 dark:border-amber-600",
+  out_of_order: "border-gold-600/70 dark:border-gold-400",
 };
 
 export const HOUSEKEEPING_STATUSES = [

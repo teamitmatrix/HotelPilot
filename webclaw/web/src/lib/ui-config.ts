@@ -20,8 +20,21 @@ export async function fetchUIConfig(skill: string): Promise<UIConfig | null> {
   }
 
   try {
-    const res = await fetch(`/api/ui-config/${skill}`);
-    if (!res.ok) return null;
+    // Production nginx proxies /api/* to FastAPI, which serves UI.yaml at
+    // /api/v1/schema/ui-config/{skill}. Keep the Next.js route as a fallback.
+    const urls = [
+      `/api/v1/schema/ui-config/${encodeURIComponent(skill)}`,
+      `/api/ui-config/${encodeURIComponent(skill)}`,
+    ];
+    let res: Response | null = null;
+    for (const url of urls) {
+      const attempt = await fetch(url);
+      if (attempt.ok) {
+        res = attempt;
+        break;
+      }
+    }
+    if (!res) return null;
     const config = (await res.json()) as UIConfig;
     cache.set(skill, {
       config,

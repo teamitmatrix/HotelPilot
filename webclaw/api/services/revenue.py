@@ -903,7 +903,10 @@ def required_min_nights(conn, tenant_id: str, hotel_id: str, room_type_id: str, 
     try:
         ensure_schema(conn)
     except Exception:
-        pass
+        try:
+            conn.rollback()
+        except Exception:
+            pass
     try:
         start = date.fromisoformat(check_in)
         end = date.fromisoformat(check_out)
@@ -919,13 +922,20 @@ def required_min_nights(conn, tenant_id: str, hotel_id: str, room_type_id: str, 
     if not nights:
         return 1
     placeholders = ",".join("?" for _ in nights)
-    rows = conn.execute(
-        f"""SELECT min_nights FROM hospitalityclaw_stay_restriction
-            WHERE tenant_id = ? AND hotel_id = ?
-              AND stay_date IN ({placeholders})
-              AND (room_type_id IS NULL OR room_type_id = ?)""",
-        [tenant_id, hotel_id, *nights, room_type_id],
-    ).fetchall()
+    try:
+        rows = conn.execute(
+            f"""SELECT min_nights FROM hospitalityclaw_stay_restriction
+                WHERE tenant_id = ? AND hotel_id = ?
+                  AND stay_date IN ({placeholders})
+                  AND (room_type_id IS NULL OR room_type_id = ?)""",
+            [tenant_id, hotel_id, *nights, room_type_id],
+        ).fetchall()
+    except Exception:
+        try:
+            conn.rollback()
+        except Exception:
+            pass
+        return 1
     required = 1
     for row in rows:
         required = max(required, int(_g(row, "min_nights") or 1))

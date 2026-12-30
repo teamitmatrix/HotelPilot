@@ -39,9 +39,9 @@ export function ChatToggleButton() {
       variant="default"
       size="sm"
       className={cn(
-        "ai-chat-btn gap-1.5 rounded-lg border border-navy-800 bg-navy-900 font-medium text-white transition-colors duration-200",
-        "hover:bg-navy-800 hover:text-white",
-        "[&_svg]:stroke-white [&_svg]:fill-transparent",
+        "ai-chat-btn gap-1.5 rounded-lg border border-forest-900 bg-primary font-medium text-primary-foreground transition-colors duration-200",
+        "hover:bg-forest-900 hover:text-primary-foreground",
+        "[&_svg]:stroke-primary-foreground [&_svg]:fill-transparent",
         isOpen && "close-chat-btn"
       )}
       onClick={toggle}
@@ -159,9 +159,9 @@ function extractStructuredBlocks(text: string): {
 function ToolResultCard({ result }: { result: ToolResultDisplay }) {
   if (result.type === "metrics") {
     return (
-      <div className="space-y-2 rounded-lg border border-slate-200 bg-white p-3 text-foreground shadow-sm">
+      <div className="space-y-2 rounded-lg border border-border bg-card p-3 text-foreground shadow-sm">
         {result.title && (
-          <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             {result.title}
           </div>
         )}
@@ -169,10 +169,10 @@ function ToolResultCard({ result }: { result: ToolResultDisplay }) {
           {(result.metrics || []).map((m) => (
             <div
               key={m.label}
-              className="rounded-md border border-slate-100 bg-slate-50 px-2.5 py-2"
+              className="rounded-md border border-border bg-muted px-2.5 py-2"
             >
-              <div className="text-[11px] text-slate-500">{m.label}</div>
-              <div className="text-sm font-semibold text-navy-900">{m.value}</div>
+              <div className="text-[11px] text-muted-foreground">{m.label}</div>
+              <div className="text-sm font-semibold text-gold-700 dark:text-gold-400">{m.value}</div>
             </div>
           ))}
         </div>
@@ -194,9 +194,9 @@ function ToolResultCard({ result }: { result: ToolResultDisplay }) {
     const cols = result.columns || [];
     const rows = result.rows || [];
     return (
-      <div className="overflow-hidden rounded-lg border border-slate-200 bg-white text-foreground shadow-sm">
+      <div className="overflow-hidden rounded-lg border border-border bg-card text-foreground shadow-sm">
         {result.title && (
-          <div className="border-b border-slate-100 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <div className="border-b border-border px-3 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             {result.title}
           </div>
         )}
@@ -207,7 +207,7 @@ function ToolResultCard({ result }: { result: ToolResultDisplay }) {
         ) : (
           <div className="max-w-full overflow-x-auto">
             <table className="w-full min-w-[240px] text-left text-xs">
-              <thead className="bg-slate-50 text-slate-500">
+              <thead className="bg-muted text-muted-foreground">
                 <tr>
                   {cols.map((c) => (
                     <th key={c} className="px-2.5 py-1.5 font-medium">
@@ -218,9 +218,9 @@ function ToolResultCard({ result }: { result: ToolResultDisplay }) {
               </thead>
               <tbody>
                 {rows.map((row, i) => (
-                  <tr key={i} className="border-t border-slate-100">
+                  <tr key={i} className="border-t border-border">
                     {row.map((cell, j) => (
-                      <td key={j} className="px-2.5 py-1.5 text-slate-800">
+                      <td key={j} className="px-2.5 py-1.5 text-foreground">
                         {cell}
                       </td>
                     ))}
@@ -239,10 +239,10 @@ function ToolResultCard({ result }: { result: ToolResultDisplay }) {
       className={cn(
         "rounded-lg border px-3 py-2 text-sm",
         result.tone === "success"
-          ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+          ? "border-gold-600/30 bg-accent text-forest-800 dark:text-ivory"
           : result.ok === false
             ? "border-red-200 bg-red-50 text-red-900"
-            : "border-slate-200 bg-white text-foreground"
+            : "border-border bg-card text-foreground"
       )}
     >
       {result.title && (
@@ -387,18 +387,18 @@ function ChatHistorySidebar({
       {/* Sidebar panel */}
       <aside
         className={cn(
-          "absolute inset-y-0 left-0 z-30 flex w-[260px] flex-col border-r border-[#CBD5E1] bg-white shadow-lg transition-transform duration-200 ease-out",
+          "absolute inset-y-0 left-0 z-30 flex w-[260px] flex-col border-r border-border bg-card shadow-lg transition-transform duration-200 ease-out",
           open ? "translate-x-0" : "-translate-x-full"
         )}
         aria-hidden={!open}
       >
-        <div className="flex items-center gap-2 bg-navy-900 px-4 py-3 text-white">
+        <div className="flex items-center gap-2 bg-forest-900 px-4 py-3 text-ivory">
           <MessageSquare className="h-4 w-4" />
           <span className="flex-1 text-sm font-semibold">Chat History</span>
           <Button
             variant="ghost"
             size="icon"
-            className="h-7 w-7 text-white hover:bg-navy-800 hover:text-white"
+            className="h-7 w-7 text-ivory hover:bg-forest-800 hover:text-ivory"
             onClick={onClose}
             title="Close history"
           >
@@ -418,7 +418,7 @@ function ChatHistorySidebar({
                   key={s.id}
                   className={cn(
                     "group flex cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-sm hover:bg-accent",
-                    currentId === s.id && "bg-accent"
+                    currentId === s.id && "bg-accent text-accent-foreground"
                   )}
                   onClick={() => onSwitch(s.id)}
                 >
@@ -510,10 +510,10 @@ function ChatPanelContent() {
   }
 
   return (
-    <div className="ai-assistant-container relative flex h-full flex-col overflow-hidden bg-[#F1F5F9]">
+    <div className="ai-assistant-container relative flex h-full flex-col overflow-hidden bg-muted">
       {/* Header */}
-      <div className="ai-assistant-header flex flex-col gap-2 bg-navy-900 px-4 py-3 text-white">
-        <div className="flex items-center gap-2 [&_*]:text-white">
+      <div className="ai-assistant-header flex flex-col gap-2 bg-forest-900 px-4 py-3 text-ivory">
+        <div className="flex items-center gap-2 text-ivory [&_button]:text-ivory [&_svg]:text-ivory">
           <Bot className="h-4 w-4 shrink-0" />
           <span className="min-w-0 flex-1 truncate text-sm font-semibold">
             AI Assistant
@@ -521,7 +521,7 @@ function ChatPanelContent() {
           <Button
             variant="outline"
             size="sm"
-            className="h-7 gap-1 rounded-full border-white/40 bg-navy-900 px-2.5 text-xs font-medium text-white hover:bg-navy-800 hover:text-white"
+            className="h-7 gap-1 rounded-full border-ivory/40 bg-forest-900 px-2.5 text-xs font-medium text-ivory hover:bg-forest-800 hover:text-ivory"
             onClick={handleNewChat}
             disabled={isStreaming}
             title="Start a new chat"
@@ -532,7 +532,7 @@ function ChatPanelContent() {
           <Button
             variant="ghost"
             size="icon"
-            className="h-7 w-7 text-white hover:bg-navy-800 hover:text-white"
+            className="h-7 w-7 text-ivory hover:bg-forest-800 hover:text-ivory"
             onClick={() => setShowHistory(true)}
             title="Chat history"
           >
@@ -541,7 +541,7 @@ function ChatPanelContent() {
           <Button
             variant="ghost"
             size="icon"
-            className="h-7 w-7 text-white hover:bg-navy-800 hover:text-white lg:hidden"
+            className="h-7 w-7 text-ivory hover:bg-forest-800 hover:text-ivory lg:hidden"
             onClick={close}
           >
             <X className="h-3.5 w-3.5" />
@@ -549,7 +549,7 @@ function ChatPanelContent() {
         </div>
         {scopeBadge && (
           <div
-            className="truncate rounded-md border border-white/20 bg-white/10 px-2 py-0.5 text-[11px] font-medium tracking-wide text-white/90"
+            className="truncate rounded-md border border-gold-400/40 bg-gold-400/15 px-2 py-0.5 text-[11px] font-medium tracking-wide text-gold-400"
             title={scopeBadge}
           >
             {scopeBadge}
@@ -665,7 +665,7 @@ export function ChatPanel() {
     <>
       {/* Desktop: full-height right dock */}
       {isOpen && (
-        <aside className="chat-window-wrapper hidden h-svh max-h-svh w-[360px] shrink-0 flex-col self-stretch border-l border-[#CBD5E1] bg-[#F1F5F9] lg:flex">
+        <aside className="chat-window-wrapper hidden h-svh max-h-svh w-[360px] shrink-0 flex-col self-stretch border-l border-border bg-muted lg:flex">
           <ChatPanelContent />
         </aside>
       )}
@@ -674,7 +674,7 @@ export function ChatPanel() {
       <Sheet open={isOpen && !isDesktop} onOpenChange={(open) => !open && close()}>
         <SheetContent
           side="right"
-          className="chat-window-wrapper h-svh max-h-svh w-full border-l border-[#CBD5E1] bg-[#F1F5F9] p-0 sm:max-w-md lg:hidden"
+          className="chat-window-wrapper h-svh max-h-svh w-full border-l border-border bg-muted p-0 sm:max-w-md lg:hidden"
           showCloseButton={false}
         >
           <SheetHeader className="sr-only">

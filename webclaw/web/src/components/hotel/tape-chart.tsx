@@ -36,11 +36,11 @@ function daysBetween(a: string, b: string): number {
 }
 
 function barClass(status: Reservation["status"]): string {
-  if (status === "checked_in") return "bg-blue-500 text-white shadow-sm";
+  if (status === "checked_in") return "bg-forest-800 text-ivory shadow-sm dark:bg-forest-700";
   if (status === "pre_checked_in") {
-    return "bg-violet-400 text-white shadow-sm dark:bg-violet-600";
+    return "bg-gold-600 text-ivory shadow-sm dark:bg-gold-400 dark:text-forest-950";
   }
-  if (status === "reserved") return "bg-sky-200 text-sky-950 dark:bg-sky-800 dark:text-sky-50";
+  if (status === "reserved") return "bg-gold-100 text-forest-800 dark:bg-gold-400/25 dark:text-ivory";
   if (status === "checked_out") return "bg-muted text-muted-foreground";
   if (status === "cancelled" || status === "no_show") {
     return "bg-muted/60 text-muted-foreground line-through opacity-80";
@@ -152,7 +152,7 @@ function RoomRow({
       ref={setNodeRef}
       className={cn(
         "relative flex border-t border-border/70",
-        isOver && "bg-primary/5",
+        isOver && "bg-gold-100/70 dark:bg-gold-400/15",
       )}
       style={{ height: ROW_H }}
     >

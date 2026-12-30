@@ -29,7 +29,7 @@ const COLORS = {
   success: "border-emerald-500 bg-emerald-50 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100",
   error: "border-red-600 bg-red-50 text-red-900 dark:bg-red-950 dark:text-red-100",
   warning: "border-red-500 bg-red-50 text-red-900 dark:bg-red-950 dark:text-red-100",
-  info: "border-navy-800 bg-slate-50 text-navy-900 dark:bg-slate-900 dark:text-slate-100",
+  info: "border-primary bg-muted text-foreground dark:bg-card dark:text-card-foreground",
 };
 
 let counter = 0;

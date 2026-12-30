@@ -2117,7 +2117,7 @@ async def system_analytics(request: Request):
         return str(ev.get("created_at") or "")
 
     deduped.sort(key=_sort_key, reverse=True)
-    deduped = deduped[:20]
+    deduped = deduped[:10]
 
     elapsed_ms = int((datetime.now(timezone.utc) - started).total_seconds() * 1000)
     workers_ok = db_ok  # background workers share the same process health for now

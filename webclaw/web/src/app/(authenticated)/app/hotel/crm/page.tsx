@@ -84,7 +84,7 @@ export default function GuestCrmPage() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="flex h-14 items-center gap-2 border-b px-4">
+      <header className="flex h-14 items-center gap-2 border-b border-gold-100 bg-background px-4 dark:border-border">
         <SidebarTrigger />
         <Separator orientation="vertical" className="h-6" />
         <h1 className="text-lg font-semibold">Guest CRM</h1>
@@ -172,14 +172,26 @@ export default function GuestCrmPage() {
                           >
                             <TableCell>
                               <div className="flex items-center gap-1.5 font-medium">
-                                {g.vip ? <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" /> : null}
+                                {g.vip ? <Star className="h-3.5 w-3.5 fill-gold-400 text-gold-600" /> : null}
                                 {String(g.first_name)} {String(g.last_name)}
                               </div>
                               <div className="flex flex-wrap gap-1 text-xs text-muted-foreground">
                                 <span>{String(g.email || g.phone || "")}</span>
-                                {g.is_repeat ? <Badge variant="secondary">Repeat</Badge> : null}
+                                {g.is_repeat ? (
+                                  <Badge
+                                    variant="outline"
+                                    className="border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
+                                  >
+                                    Repeat
+                                  </Badge>
+                                ) : null}
                                 {g.loyalty_tier ? (
-                                  <Badge variant="outline" className="capitalize">{String(g.loyalty_tier)}</Badge>
+                                  <Badge
+                                    variant="outline"
+                                    className="capitalize border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
+                                  >
+                                    {String(g.loyalty_tier)}
+                                  </Badge>
                                 ) : null}
                               </div>
                             </TableCell>
@@ -308,7 +320,18 @@ export default function GuestCrmPage() {
                                   {String(s.check_in)} → {String(s.check_out)}
                                   <div className="text-muted-foreground">{String(s.room_type || "")}</div>
                                 </TableCell>
-                                <TableCell><Badge variant="outline">{String(s.status)}</Badge></TableCell>
+                                <TableCell>
+                                  <Badge
+                                    variant="outline"
+                                    className={
+                                      ["checked_in", "checked_out"].includes(String(s.status))
+                                        ? "border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
+                                        : "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
+                                    }
+                                  >
+                                    {String(s.status)}
+                                  </Badge>
+                                </TableCell>
                                 <TableCell className="text-right tabular-nums">{formatMoney(s.revenue, currency)}</TableCell>
                               </TableRow>
                             ))

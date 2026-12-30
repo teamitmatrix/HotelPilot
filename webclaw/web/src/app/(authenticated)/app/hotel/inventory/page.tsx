@@ -347,7 +347,7 @@ export default function HotelInventorySettingsPage() {
 
   return (
     <div className="flex flex-col">
-      <header className="flex h-14 items-center gap-4 border-b bg-background px-6">
+      <header className="flex h-14 items-center gap-4 border-b border-gold-100 bg-background px-6 dark:border-border">
         <SidebarTrigger />
         <Separator orientation="vertical" className="h-6" />
         <h1 className="text-lg font-semibold">Inventory & rates</h1>
@@ -581,7 +581,14 @@ export default function HotelInventorySettingsPage() {
                             <TableCell>{formatMoney(plan.nightly_rate, currency)}</TableCell>
                             <TableCell>{plan.priority ?? 0}</TableCell>
                             <TableCell>
-                              <Badge variant={activeFlag(plan.is_active) ? "default" : "secondary"}>
+                              <Badge
+                                variant="outline"
+                                className={
+                                  activeFlag(plan.is_active)
+                                    ? "border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
+                                    : "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
+                                }
+                              >
                                 {activeFlag(plan.is_active) ? "Active" : "Off"}
                               </Badge>
                             </TableCell>
@@ -653,8 +660,19 @@ export default function HotelInventorySettingsPage() {
                               {rule.erp_tax_template_id || "—"}
                             </TableCell>
                             <TableCell className="space-x-1">
-                              {activeFlag(rule.is_default) ? <Badge variant="secondary">Default</Badge> : null}
-                              <Badge variant={activeFlag(rule.is_active) ? "default" : "outline"}>
+                              {activeFlag(rule.is_default) ? (
+                                <Badge variant="outline" className="border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400">
+                                  Default
+                                </Badge>
+                              ) : null}
+                              <Badge
+                                variant="outline"
+                                className={
+                                  activeFlag(rule.is_active)
+                                    ? "border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
+                                    : "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
+                                }
+                              >
                                 {activeFlag(rule.is_active) ? "Active" : "Off"}
                               </Badge>
                             </TableCell>

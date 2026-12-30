@@ -70,7 +70,7 @@ export default function ReputationPage() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="flex h-14 items-center gap-2 border-b px-4">
+      <header className="flex h-14 items-center gap-2 border-b border-gold-100 bg-background px-4 dark:border-border">
         <SidebarTrigger />
         <Separator orientation="vertical" className="h-6" />
         <h1 className="text-lg font-semibold">Reputation</h1>
@@ -157,7 +157,16 @@ export default function ReputationPage() {
                   ) : connections.map((c: Record<string, unknown>) => (
                     <div key={String(c.id)} className="flex items-center justify-between rounded-md border px-3 py-2 text-sm">
                       <span className="font-medium">{String(c.provider)}</span>
-                      <Badge variant={c.status === "connected" ? "default" : "secondary"}>{String(c.status)}</Badge>
+                      <Badge
+                        variant="outline"
+                        className={
+                          c.status === "connected"
+                            ? "border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
+                            : "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
+                        }
+                      >
+                        {String(c.status)}
+                      </Badge>
                     </div>
                   ))}
                 </div>
@@ -246,13 +255,24 @@ export default function ReputationPage() {
                         <TableRow key={String(r.id)}>
                           <TableCell className="whitespace-nowrap text-sm">{String(r.reviewed_at || "").slice(0, 10)}</TableCell>
                           <TableCell>{String(r.provider)}</TableCell>
-                          <TableCell className="tabular-nums font-medium">{String(r.rating)}</TableCell>
+                          <TableCell className="tabular-nums font-medium text-gold-700 dark:text-gold-400">{String(r.rating)}</TableCell>
                           <TableCell>{String(r.author_name || "—")}</TableCell>
                           <TableCell className="max-w-[240px]">
                             <div className="truncate font-medium text-sm">{String(r.title || "")}</div>
                             <div className="truncate text-xs text-muted-foreground">{String(r.body || "")}</div>
                           </TableCell>
-                          <TableCell><Badge variant="secondary">{String(r.status)}</Badge></TableCell>
+                          <TableCell>
+                            <Badge
+                              variant="outline"
+                              className={
+                                String(r.status) === "responded" || String(r.status) === "closed"
+                                  ? "border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
+                                  : "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
+                              }
+                            >
+                              {String(r.status)}
+                            </Badge>
+                          </TableCell>
                           <TableCell>
                             {canWrite && r.status === "open" ? (
                               <div className="flex min-w-[200px] flex-col gap-1">

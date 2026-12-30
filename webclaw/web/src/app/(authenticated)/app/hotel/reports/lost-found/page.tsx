@@ -153,7 +153,7 @@ export default function LostFoundReportPage() {
             ].map((c) => (
               <Card key={c.label}>
                 <CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">{c.label}</CardTitle></CardHeader>
-                <CardContent><div className="text-2xl font-semibold tabular-nums">{c.value}</div></CardContent>
+                <CardContent><div className="text-2xl font-semibold tabular-nums text-gold-700 dark:text-gold-400">{c.value}</div></CardContent>
               </Card>
             ))}
           </div>
@@ -199,7 +199,18 @@ export default function LostFoundReportPage() {
                         </div>
                       </TableCell>
                       <TableCell>{String(r.location || "—")}</TableCell>
-                      <TableCell><Badge variant="secondary">{String(r.status)}</Badge></TableCell>
+                      <TableCell>
+                        <Badge
+                          variant="outline"
+                          className={
+                            String(r.status) === "returned" || String(r.status) === "claimed"
+                              ? "border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
+                              : "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
+                          }
+                        >
+                          {String(r.status)}
+                        </Badge>
+                      </TableCell>
                       <TableCell className="text-right">
                         {canWrite && r.status === "stored" ? (
                           <Button

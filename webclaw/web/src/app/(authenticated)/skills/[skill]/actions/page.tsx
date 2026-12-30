@@ -330,7 +330,7 @@ export default function ActionsPage({
                       >
                         <Plus className="h-3.5 w-3.5" />
                         New {label}
-                        {hasForm && <span className="ml-1 h-1.5 w-1.5 rounded-full bg-green-400 inline-block" />}
+                        {hasForm && <span className="ml-1 h-1.5 w-1.5 rounded-full bg-gold-600 dark:bg-gold-400 inline-block" />}
                       </Button>
                     );
                   })}

@@ -85,7 +85,7 @@ export default function MasterFoliosPage() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="flex h-14 items-center gap-2 border-b px-4">
+      <header className="flex h-14 items-center gap-2 border-b border-gold-100 bg-background px-4 dark:border-border">
         <SidebarTrigger />
         <Separator orientation="vertical" className="h-6" />
         <h1 className="text-lg font-semibold">Master folios</h1>
@@ -221,10 +221,18 @@ export default function MasterFoliosPage() {
                       <TableRow><TableCell colSpan={3} className="text-muted-foreground">No master folios.</TableCell></TableRow>
                     ) : (
                       folios.map((f: Record<string, unknown>) => (
-                        <TableRow key={String(f.id)} className="cursor-pointer" onClick={() => setSelectedId(String(f.id))}>
+                        <TableRow
+                          key={String(f.id)}
+                          className={`cursor-pointer ${selectedId === String(f.id) ? "bg-gold-100 dark:bg-gold-400/15" : ""}`}
+                          onClick={() => setSelectedId(String(f.id))}
+                        >
                           <TableCell className="font-medium">{String(f.company_name || "—")}</TableCell>
-                          <TableCell><Badge variant="secondary">{String(f.folio_kind)}</Badge></TableCell>
-                          <TableCell className="text-right tabular-nums">{formatMoney(f.balance, currency)}</TableCell>
+                          <TableCell>
+                            <Badge variant="outline" className="border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400">
+                              {String(f.folio_kind)}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-right tabular-nums text-gold-700 dark:text-gold-400">{formatMoney(f.balance, currency)}</TableCell>
                         </TableRow>
                       ))
                     )}

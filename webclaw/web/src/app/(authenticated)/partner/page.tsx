@@ -43,7 +43,7 @@ export default function PartnerConsolePage() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="flex h-14 items-center gap-3 border-b px-4">
+      <header className="flex h-14 items-center gap-3 border-b border-gold-100 bg-background px-4 dark:border-border">
         <SidebarTrigger />
         <div className="flex-1">
           <h2 className="text-2xl font-bold tracking-tight">Partner console</h2>
@@ -67,13 +67,13 @@ export default function PartnerConsolePage() {
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="flex items-center gap-2 text-base">
-                <Handshake className="h-4 w-4" />
+                <Handshake className="h-4 w-4 text-gold-700 dark:text-gold-400" />
                 {meLoading ? "…" : me?.partner.name || "Partner"}
               </CardTitle>
             </CardHeader>
             <CardContent className="text-sm text-muted-foreground">
               {me?.partner.contact_email}
-              <div className="mt-2 text-2xl font-bold text-foreground">
+              <div className="mt-2 text-2xl font-bold text-gold-700 dark:text-gold-400">
                 {me?.stats.commission_percent ?? "—"}%
               </div>
               <p className="text-xs">Commission share</p>
@@ -84,7 +84,7 @@ export default function PartnerConsolePage() {
               <CardTitle className="text-base">Linked hotels</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{me?.stats.tenant_count ?? 0}</div>
+              <div className="text-2xl font-bold text-gold-700 dark:text-gold-400">{me?.stats.tenant_count ?? 0}</div>
               <p className="text-xs text-muted-foreground">
                 {me?.stats.active_hotels ?? 0} active
               </p>
@@ -99,7 +99,11 @@ export default function PartnerConsolePage() {
                 <span className="text-muted-foreground">No data</span>
               ) : (
                 Object.entries(analytics?.by_plan || {}).map(([k, v]) => (
-                  <Badge key={k} variant="secondary">
+                  <Badge
+                    key={k}
+                    variant="outline"
+                    className="border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
+                  >
                     {k}: {v}
                   </Badge>
                 ))
@@ -139,7 +143,16 @@ export default function PartnerConsolePage() {
                         <TableCell>{t.plan_code || "—"}</TableCell>
                         <TableCell>{t.country || "—"}</TableCell>
                         <TableCell>
-                          <Badge variant="outline">{t.status || "—"}</Badge>
+                          <Badge
+                            variant="outline"
+                            className={
+                              (t.status || "").toLowerCase() === "active"
+                                ? "border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
+                                : "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
+                            }
+                          >
+                            {t.status || "—"}
+                          </Badge>
                         </TableCell>
                       </TableRow>
                     ))

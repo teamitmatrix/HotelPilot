@@ -176,7 +176,7 @@ export function ChannelOnboardingWizard({ data, hotelId, onClose, onComplete }: 
   }
 
   return (
-    <Card className="border-primary/30">
+    <Card className="border-gold-100 dark:border-border">
       <CardHeader>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -195,8 +195,14 @@ export function ChannelOnboardingWizard({ data, hotelId, onClose, onComplete }: 
           {STEPS.map((label, idx) => (
             <Badge
               key={label}
-              variant={idx === step ? "default" : idx < step ? "secondary" : "outline"}
-              className="gap-1"
+              variant="outline"
+              className={
+                idx === step
+                  ? "gap-1 border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
+                  : idx < step
+                    ? "gap-1 border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
+                    : "gap-1"
+              }
             >
               {idx < step ? <Check className="h-3 w-3" /> : null}
               {idx + 1}. {label}

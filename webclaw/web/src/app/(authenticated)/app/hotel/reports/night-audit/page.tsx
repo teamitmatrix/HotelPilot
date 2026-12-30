@@ -182,14 +182,13 @@ export default function NightAuditHistoryPage() {
                       <TableCell className="font-medium">{run.business_date}</TableCell>
                       <TableCell>
                         <Badge
-                          variant={
+                          variant={run.status === "failed" ? "destructive" : "outline"}
+                          className={
                             run.status === "completed"
-                              ? "default"
+                              ? "border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
                               : run.status === "failed"
-                                ? "destructive"
-                                : run.status === "completed_with_exceptions"
-                                  ? "secondary"
-                                  : "secondary"
+                                ? undefined
+                                : "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
                           }
                         >
                           {run.status}

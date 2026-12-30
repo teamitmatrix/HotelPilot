@@ -12,7 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Building2 } from "lucide-react";
+import { BrandLogo } from "@/components/brand-logo";
 import { OnboardingWizard } from "@/components/onboarding-wizard";
 import { setAccessToken } from "@/lib/auth";
 import { API_BASE } from "@/lib/api";
@@ -137,7 +137,7 @@ export default function SetupPage() {
                 <div
                   className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold transition-all duration-300 ${
                     step.number === 1
-                      ? "bg-primary text-primary-foreground ring-4 ring-primary/20"
+                      ? "bg-primary text-primary-foreground ring-4 ring-gold-600/25"
                       : "bg-muted text-muted-foreground"
                   }`}
                 >
@@ -146,7 +146,7 @@ export default function SetupPage() {
                 <span
                   className={`text-[10px] hidden sm:block ${
                     step.number === 1
-                      ? "text-primary font-medium"
+                      ? "text-gold-700 font-medium dark:text-gold-400"
                       : "text-muted-foreground"
                   }`}
                 >
@@ -157,11 +157,9 @@ export default function SetupPage() {
           ))}
         </div>
 
-        <Card className="w-full max-w-sm mx-auto">
+        <Card className="w-full max-w-sm mx-auto overflow-hidden border-t-4 border-t-primary">
           <CardHeader className="text-center">
-            <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-              <Building2 className="h-6 w-6 text-primary" />
-            </div>
+            <BrandLogo variant="stacked" className="mx-auto mb-2 h-28" />
             <CardTitle className="text-2xl">{APP_TITLE} Setup</CardTitle>
             <CardDescription>
               Create your administrator account

@@ -57,7 +57,7 @@ export default function MobileOpsPage() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 border-b bg-background px-3 sm:h-14 sm:px-4">
+      <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 border-b border-gold-100 bg-background px-3 dark:border-border sm:h-14 sm:px-4">
         <SidebarTrigger className="-ml-1 size-9 touch-manipulation" />
         <Separator orientation="vertical" className="mr-1 hidden h-4 sm:mr-2 sm:block" />
         <div className="min-w-0 flex-1">
@@ -101,7 +101,7 @@ export default function MobileOpsPage() {
                     <CardTitle className="text-xs font-medium text-muted-foreground">{c.label}</CardTitle>
                   </CardHeader>
                   <CardContent className="px-3 pb-3">
-                    <div className="text-xl font-semibold tabular-nums">{String(c.value)}</div>
+                    <div className="text-xl font-semibold tabular-nums text-gold-700 dark:text-gold-400">{String(c.value)}</div>
                   </CardContent>
                 </Card>
               ))}

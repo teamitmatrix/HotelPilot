@@ -20,7 +20,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  Building2,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -36,6 +35,7 @@ import {
   SkillToggleGrid,
   type ProfileTemplate,
 } from "@/components/profile-selector";
+import { BrandLogo } from "@/components/brand-logo";
 
 const CURRENCIES = [
   { value: "USD", label: "USD - US Dollar" },
@@ -325,7 +325,7 @@ export function OnboardingWizard({
                 <div
                   className={`h-px w-6 sm:w-10 transition-colors duration-300 ${
                     step.number <= currentStep
-                      ? "bg-primary"
+                      ? "bg-gold-600 dark:bg-gold-400"
                       : "bg-muted-foreground/30"
                   }`}
                 />
@@ -334,9 +334,9 @@ export function OnboardingWizard({
                 <div
                   className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold transition-all duration-300 ${
                     isCompleted
-                      ? "bg-primary text-primary-foreground"
+                      ? "bg-gold-600 text-ivory dark:bg-gold-400 dark:text-forest-950"
                       : isCurrent
-                        ? "bg-primary text-primary-foreground ring-4 ring-primary/20"
+                        ? "bg-primary text-primary-foreground ring-4 ring-gold-600/25"
                         : "bg-muted text-muted-foreground"
                   }`}
                 >
@@ -349,7 +349,7 @@ export function OnboardingWizard({
                 <span
                   className={`text-[10px] hidden sm:block ${
                     isCurrent
-                      ? "text-primary font-medium"
+                      ? "text-gold-700 font-medium dark:text-gold-400"
                       : "text-muted-foreground"
                   }`}
                 >
@@ -367,9 +367,7 @@ export function OnboardingWizard({
     return (
       <div className="space-y-6">
         <div className="text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-            <Building2 className="h-6 w-6 text-primary" />
-          </div>
+          <BrandLogo variant="mark" className="mx-auto mb-3 h-12 w-12" />
           <h3 className="text-xl font-semibold">Company Setup</h3>
           <p className="text-sm text-muted-foreground mt-1">
             Configure your company details
@@ -431,7 +429,7 @@ export function OnboardingWizard({
           </div>
 
           {companyCreated && (
-            <div className="flex items-center gap-2 rounded-md bg-green-50 dark:bg-green-950/30 p-3 text-sm text-green-700 dark:text-green-400">
+            <div className="flex items-center gap-2 rounded-md bg-accent p-3 text-sm text-gold-700 dark:text-gold-400">
               <Check className="h-4 w-4" />
               Company created successfully
             </div>
@@ -459,8 +457,8 @@ export function OnboardingWizard({
     return (
       <div className="space-y-6">
         <div className="text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-            <Package className="h-6 w-6 text-primary" />
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-accent">
+            <Package className="h-6 w-6 text-gold-700 dark:text-gold-400" />
           </div>
           <h3 className="text-xl font-semibold">What are you building?</h3>
           <p className="text-sm text-muted-foreground mt-1">
@@ -502,8 +500,8 @@ export function OnboardingWizard({
     return (
       <div className="space-y-6">
         <div className="text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-            <Database className="h-6 w-6 text-primary" />
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-accent">
+            <Database className="h-6 w-6 text-gold-700 dark:text-gold-400" />
           </div>
           <h3 className="text-xl font-semibold">Demo Data</h3>
           <p className="text-sm text-muted-foreground mt-1">
@@ -520,10 +518,10 @@ export function OnboardingWizard({
           </div>
         ) : demoComplete ? (
           <div className="flex flex-col items-center gap-3 py-6">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-green-100 dark:bg-green-950/50">
-              <Check className="h-6 w-6 text-green-600" />
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-accent">
+              <Check className="h-6 w-6 text-gold-700 dark:text-gold-400" />
             </div>
-            <p className="text-sm font-medium text-green-700 dark:text-green-400">
+            <p className="text-sm font-medium text-gold-700 dark:text-gold-400">
               Demo data loaded successfully!
             </p>
           </div>
@@ -532,7 +530,7 @@ export function OnboardingWizard({
             <Card
               className={`cursor-pointer transition-all ${
                 loadDemoData
-                  ? "border-primary bg-primary/5 ring-2 ring-primary/20"
+                  ? "border-gold-600 bg-accent/70 ring-2 ring-gold-600/25"
                   : "hover:border-muted-foreground/50"
               }`}
               onClick={() => setLoadDemoData(true)}
@@ -541,7 +539,7 @@ export function OnboardingWizard({
                 <div
                   className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
                     loadDemoData
-                      ? "border-primary bg-primary"
+                      ? "border-gold-600 bg-gold-600 dark:border-gold-400 dark:bg-gold-400"
                       : "border-muted-foreground/40"
                   }`}
                 >
@@ -564,7 +562,7 @@ export function OnboardingWizard({
             <Card
               className={`cursor-pointer transition-all ${
                 !loadDemoData
-                  ? "border-primary bg-primary/5 ring-2 ring-primary/20"
+                  ? "border-gold-600 bg-accent/70 ring-2 ring-gold-600/25"
                   : "hover:border-muted-foreground/50"
               }`}
               onClick={() => setLoadDemoData(false)}
@@ -573,7 +571,7 @@ export function OnboardingWizard({
                 <div
                   className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
                     !loadDemoData
-                      ? "border-primary bg-primary"
+                      ? "border-gold-600 bg-gold-600 dark:border-gold-400 dark:bg-gold-400"
                       : "border-muted-foreground/40"
                   }`}
                 >
@@ -606,8 +604,8 @@ export function OnboardingWizard({
     return (
       <div className="space-y-6">
         <div className="text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-green-100 dark:bg-green-950/50">
-            <PartyPopper className="h-6 w-6 text-green-600" />
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-accent">
+            <PartyPopper className="h-6 w-6 text-gold-700 dark:text-gold-400" />
           </div>
           <h3 className="text-xl font-semibold">Setup Complete!</h3>
           <p className="text-sm text-muted-foreground mt-1">
@@ -688,7 +686,7 @@ export function OnboardingWizard({
       <div className="w-full max-w-2xl">
         {renderStepIndicator()}
 
-        <Card>
+        <Card className="overflow-hidden border-t-4 border-t-primary">
           <CardContent className="p-6">
             {/* Animated step content */}
             <div

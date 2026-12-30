@@ -51,7 +51,7 @@ import {
   Ban,
 } from "lucide-react";
 
-const SOURCE_COLORS = ["#0f766e", "#0369a1", "#b45309", "#7c3aed", "#be123c"];
+const SOURCE_COLORS = ["#223A2B", "#9A7126", "#C9A254", "#506356", "#7E5D1F"];
 
 function monthStart(): string {
   const d = new Date();
@@ -79,10 +79,10 @@ function KpiCard({
     <Card>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-sm font-medium text-muted-foreground">{label}</CardTitle>
-        <div className="text-muted-foreground">{icon}</div>
+        <div className="text-gold-700 dark:text-gold-400">{icon}</div>
       </CardHeader>
       <CardContent>
-        <div className="text-2xl font-bold tracking-tight">{value}</div>
+        <div className="text-2xl font-bold tracking-tight text-gold-700 dark:text-gold-400">{value}</div>
         {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
       </CardContent>
     </Card>
@@ -185,7 +185,7 @@ export default function HotelAnalyticsPage() {
 
   return (
     <div className="flex flex-col">
-      <header className="flex h-14 items-center gap-4 border-b bg-background px-6">
+      <header className="flex h-14 items-center gap-4 border-b border-gold-100 bg-background px-6 dark:border-border">
         <SidebarTrigger />
         <Separator orientation="vertical" className="h-6" />
         <h1 className="text-lg font-semibold">Analytics</h1>
@@ -323,7 +323,7 @@ export default function HotelAnalyticsPage() {
                             type="monotone"
                             dataKey="current"
                             name={data.revenue_trend.current_month.label}
-                            stroke="#0f766e"
+                            stroke="#223A2B"
                             strokeWidth={2}
                             dot={false}
                           />
@@ -331,7 +331,7 @@ export default function HotelAnalyticsPage() {
                             type="monotone"
                             dataKey="previous_month"
                             name={data.revenue_trend.previous_month.label}
-                            stroke="#0369a1"
+                            stroke="#9A7126"
                             strokeWidth={2}
                             dot={false}
                           />
@@ -339,7 +339,7 @@ export default function HotelAnalyticsPage() {
                             type="monotone"
                             dataKey="last_year"
                             name={data.revenue_trend.last_year.label}
-                            stroke="#b45309"
+                            stroke="#C9A254"
                             strokeWidth={2}
                             strokeDasharray="4 4"
                             dot={false}
@@ -411,8 +411,8 @@ export default function HotelAnalyticsPage() {
                               }
                             />
                             <Legend />
-                            <Bar dataKey="revenue" name="Room revenue" fill="#0f766e" radius={4} />
-                            <Bar dataKey="revpar" name="RevPAR" fill="#0369a1" radius={4} />
+                            <Bar dataKey="revenue" name="Room revenue" fill="#223A2B" radius={4} />
+                            <Bar dataKey="revpar" name="RevPAR" fill="#9A7126" radius={4} />
                           </BarChart>
                         </ResponsiveContainer>
                       </div>

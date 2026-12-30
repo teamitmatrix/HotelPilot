@@ -66,7 +66,7 @@ const PAGE_SIZE = 10;
 
 function statusBadge(status: string) {
   if (status === "active") return <Badge>Active</Badge>;
-  if (status === "suspended") return <Badge variant="warning">Suspended</Badge>;
+  if (status === "suspended") return <Badge className="border-gold-600/40 bg-gold-100 text-gold-700 hover:bg-gold-100">Suspended</Badge>;
   return <Badge variant="outline">{status}</Badge>;
 }
 
@@ -284,7 +284,7 @@ export default function PropertiesPage() {
 
   return (
     <div className="flex flex-col">
-      <header className="flex h-14 items-center gap-4 border-b bg-background px-6">
+      <header className="flex h-14 items-center gap-4 border-b border-gold-100 bg-background px-6 dark:border-border">
         <SidebarTrigger />
         <Separator orientation="vertical" className="h-6" />
         <h1 className="text-lg font-semibold">Properties / Hotels</h1>
@@ -378,7 +378,7 @@ export default function PropertiesPage() {
                         <div>
                           <Link
                             href={`/properties/${tenant.id}`}
-                            className="font-medium text-primary hover:underline"
+                            className="font-medium text-gold-700 hover:underline dark:text-gold-400"
                           >
                             {tenant.hotel_name}
                           </Link>

@@ -69,7 +69,7 @@ export default function AvailabilityGridPage() {
 
   return (
     <div className="flex flex-col">
-      <header className="flex h-14 items-center gap-4 border-b bg-background px-6">
+      <header className="flex h-14 items-center gap-4 border-b border-gold-100 bg-background px-6 dark:border-border">
         <SidebarTrigger />
         <Separator orientation="vertical" className="h-6" />
         <h1 className="text-lg font-semibold">Availability grid</h1>
@@ -165,8 +165,8 @@ export default function AvailabilityGridPage() {
                           stopped || sellable === 0
                             ? "bg-destructive/15 text-destructive"
                             : sellable <= 1
-                              ? "bg-amber-500/15 text-amber-900 dark:text-amber-100"
-                              : "bg-emerald-500/10";
+                              ? "bg-gold-400/25 text-gold-700 dark:text-gold-400"
+                              : "bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory";
                         return (
                           <td
                             key={d}

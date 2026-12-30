@@ -324,7 +324,7 @@ export function HousekeepingTaskList({
                                 </p>
                               ) : null}
                               {inProgress ? (
-                                <p className="text-xs font-medium text-blue-600 dark:text-blue-400">
+                                <p className="text-xs font-medium text-gold-700 dark:text-gold-400">
                                   Cleaning in progress
                                 </p>
                               ) : null}

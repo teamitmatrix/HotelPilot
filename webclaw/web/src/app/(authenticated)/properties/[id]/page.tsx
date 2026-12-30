@@ -77,7 +77,7 @@ function statusBadge(status: string, lifecycle?: string | null) {
 function onboardingBadge(status?: string | null) {
   if (!status || status === "missing") return <Badge variant="outline">No pipeline</Badge>;
   if (status === "live") return <Badge>Live</Badge>;
-  if (status === "ready") return <Badge className="bg-emerald-600 hover:bg-emerald-600">Ready</Badge>;
+  if (status === "ready") return <Badge className="border-transparent bg-gold-600 text-ivory hover:bg-gold-600 dark:bg-gold-400 dark:text-forest-950">Ready</Badge>;
   if (status === "blocked") return <Badge variant="destructive">Blocked</Badge>;
   return <Badge variant="secondary">In progress</Badge>;
 }
@@ -197,7 +197,7 @@ export default function TenantDetailPage() {
 
   return (
     <div className="flex flex-col">
-      <header className="flex h-14 items-center gap-4 border-b bg-background px-6">
+      <header className="flex h-14 items-center gap-4 border-b border-gold-100 bg-background px-6 dark:border-border">
         <SidebarTrigger />
         <Separator orientation="vertical" className="h-6" />
         <Button variant="ghost" size="sm" onClick={() => router.push("/properties")}>
@@ -321,7 +321,7 @@ export default function TenantDetailPage() {
                         >
                           <div className="flex items-start gap-2">
                             {done ? (
-                              <CheckCircle2 className="mt-0.5 h-4 w-4 text-emerald-600" />
+                              <CheckCircle2 className="mt-0.5 h-4 w-4 text-gold-700 dark:text-gold-400" />
                             ) : (
                               <Circle className="mt-0.5 h-4 w-4 text-muted-foreground" />
                             )}
@@ -362,7 +362,7 @@ export default function TenantDetailPage() {
             )}
 
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-              <Card>
+              <Card className="kpi-card">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-medium text-muted-foreground">
                     Rooms vs limit
@@ -381,7 +381,7 @@ export default function TenantDetailPage() {
                   ) : null}
                 </CardContent>
               </Card>
-              <Card>
+              <Card className="kpi-card">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-medium text-muted-foreground">
                     Staff vs limit
@@ -400,7 +400,7 @@ export default function TenantDetailPage() {
                   ) : null}
                 </CardContent>
               </Card>
-              <Card>
+              <Card className="kpi-card">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-medium text-muted-foreground">
                     Stripe status
@@ -415,7 +415,7 @@ export default function TenantDetailPage() {
                   </p>
                 </CardContent>
               </Card>
-              <Card>
+              <Card className="kpi-card">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-medium text-muted-foreground">
                     Billing override
@@ -506,7 +506,7 @@ export default function TenantDetailPage() {
                             <TableCell>
                               <Link
                                 href="/superadmin/support"
-                                className="font-medium text-primary hover:underline"
+                                className="font-medium text-gold-700 hover:underline dark:text-gold-400"
                               >
                                 {t.subject}
                               </Link>

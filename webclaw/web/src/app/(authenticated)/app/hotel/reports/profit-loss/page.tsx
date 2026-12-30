@@ -151,7 +151,7 @@ function Kpi({ label, value }: { label: string; value: string }) {
         <CardTitle className="text-sm font-medium text-muted-foreground">{label}</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="text-2xl font-semibold tabular-nums">{value}</div>
+        <div className="text-2xl font-semibold tabular-nums text-gold-700 dark:text-gold-400">{value}</div>
       </CardContent>
     </Card>
   );

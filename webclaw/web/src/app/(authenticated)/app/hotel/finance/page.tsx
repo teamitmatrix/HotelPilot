@@ -53,7 +53,7 @@ function todayIso(): string {
 
 function severityVariant(severity: string): "default" | "secondary" | "destructive" | "outline" {
   if (severity === "error") return "destructive";
-  if (severity === "warning") return "default";
+  if (severity === "warning") return "outline";
   return "secondary";
 }
 
@@ -214,7 +214,7 @@ export default function HotelFinancePage() {
 
   return (
     <div className="flex flex-col">
-      <header className="flex h-14 items-center gap-4 border-b bg-background px-6">
+      <header className="flex h-14 items-center gap-4 border-b border-gold-100 bg-background px-6 dark:border-border">
         <SidebarTrigger />
         <Separator orientation="vertical" className="h-6" />
         <h1 className="text-lg font-semibold">Finance &amp; Accounting</h1>
@@ -240,7 +240,7 @@ export default function HotelFinancePage() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">
+              <div className="text-2xl font-bold text-gold-700 dark:text-gold-400">
                 {formatMoney(revenueQ.data?.revenue_total, currency)}
               </div>
             </CardContent>
@@ -252,7 +252,7 @@ export default function HotelFinancePage() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">
+              <div className="text-2xl font-bold text-gold-700 dark:text-gold-400">
                 {formatMoney(revenueQ.data?.outstanding_total, currency)}
               </div>
             </CardContent>
@@ -264,7 +264,7 @@ export default function HotelFinancePage() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{journals.length}</div>
+              <div className="text-2xl font-bold text-gold-700 dark:text-gold-400">{journals.length}</div>
             </CardContent>
           </Card>
           <Card>
@@ -274,7 +274,7 @@ export default function HotelFinancePage() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{invoices.length}</div>
+              <div className="text-2xl font-bold text-gold-700 dark:text-gold-400">{invoices.length}</div>
             </CardContent>
           </Card>
         </div>
@@ -383,7 +383,14 @@ export default function HotelFinancePage() {
                         {(exceptionsQ.data?.exceptions || []).map((ex, idx) => (
                           <TableRow key={`${ex.code}-${ex.reservation_id || ex.room_number || idx}`}>
                             <TableCell>
-                              <Badge variant={severityVariant(ex.severity)}>
+                              <Badge
+                                variant={severityVariant(ex.severity)}
+                                className={
+                                  ex.severity === "warning"
+                                    ? "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
+                                    : undefined
+                                }
+                              >
                                 {ex.severity}
                               </Badge>
                             </TableCell>

@@ -88,7 +88,7 @@ function FeatureSwitch({
       </span>
       <span
         className={`mt-0.5 inline-flex h-5 w-9 shrink-0 items-center rounded-full px-0.5 transition-colors ${
-          enabled ? "bg-primary" : "bg-muted"
+          enabled ? "bg-gold-600 dark:bg-gold-400" : "bg-muted"
         }`}
       >
         <span
@@ -244,7 +244,7 @@ export default function SubscriptionsPage() {
 
   return (
     <div className="flex flex-col">
-      <header className="flex h-14 items-center gap-4 border-b bg-background px-6">
+      <header className="flex h-14 items-center gap-4 border-b border-gold-100 bg-background px-6 dark:border-border">
         <SidebarTrigger />
         <Separator orientation="vertical" className="h-6" />
         <h1 className="text-lg font-semibold">Subscriptions & Plans</h1>
@@ -264,34 +264,34 @@ export default function SubscriptionsPage() {
         </div>
 
         <div className="grid gap-4 md:grid-cols-3">
-          <Card>
+          <Card className="kpi-card">
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
                 At-risk subscriptions
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-3xl font-bold">{billingOverview?.counts.at_risk ?? 0}</p>
+              <p className="text-3xl font-bold text-gold-700 dark:text-gold-400">{billingOverview?.counts.at_risk ?? 0}</p>
             </CardContent>
           </Card>
-          <Card>
+          <Card className="kpi-card">
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
                 Failed payment events
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-3xl font-bold">{billingOverview?.counts.failed_events ?? 0}</p>
+              <p className="text-3xl font-bold text-gold-700 dark:text-gold-400">{billingOverview?.counts.failed_events ?? 0}</p>
             </CardContent>
           </Card>
-          <Card>
+          <Card className="kpi-card">
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
                 Trials ending (7 days)
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-3xl font-bold">{billingOverview?.counts.trials_ending ?? 0}</p>
+              <p className="text-3xl font-bold text-gold-700 dark:text-gold-400">{billingOverview?.counts.trials_ending ?? 0}</p>
             </CardContent>
           </Card>
         </div>
@@ -323,7 +323,7 @@ export default function SubscriptionsPage() {
                         <TableCell>
                           <Link
                             href={`/properties/${row.tenant_id}`}
-                            className="font-medium text-primary hover:underline"
+                            className="font-medium text-gold-700 hover:underline dark:text-gold-400"
                           >
                             {row.hotel_name}
                           </Link>
@@ -366,7 +366,7 @@ export default function SubscriptionsPage() {
                           <TableCell>
                             <Link
                               href={`/properties/${ev.tenant_id}`}
-                              className="font-medium text-primary hover:underline"
+                              className="font-medium text-gold-700 hover:underline dark:text-gold-400"
                             >
                               {ev.hotel_name}
                             </Link>
@@ -398,7 +398,7 @@ export default function SubscriptionsPage() {
                           <TableCell>
                             <Link
                               href={`/properties/${t.tenant_id}`}
-                              className="font-medium text-primary hover:underline"
+                              className="font-medium text-gold-700 hover:underline dark:text-gold-400"
                             >
                               {t.hotel_name}
                             </Link>
@@ -493,7 +493,7 @@ export default function SubscriptionsPage() {
                             href={inv.hosted_invoice_url}
                             target="_blank"
                             rel="noreferrer"
-                            className="text-sm text-primary hover:underline"
+                            className="text-sm text-gold-700 hover:underline dark:text-gold-400"
                           >
                             Open
                           </a>
@@ -601,7 +601,7 @@ export default function SubscriptionsPage() {
         </div>
 
         {message && (
-          <div className="rounded-md border border-primary/20 bg-primary/5 p-3 text-sm">{message}</div>
+          <div className="rounded-md border border-gold-600/30 bg-accent p-3 text-sm text-forest-800 dark:text-ivory">{message}</div>
         )}
         {error && (
           <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
@@ -612,11 +612,11 @@ export default function SubscriptionsPage() {
 
         <div className="grid gap-4 lg:grid-cols-3">
           {plans.map((plan) => (
-            <Card key={plan.id}>
+            <Card key={plan.id} className="overflow-hidden border-t-4 border-t-primary">
               <CardHeader className="space-y-1">
                 <div className="flex items-center justify-between gap-2">
                   <CardTitle className="flex items-center gap-2 text-lg">
-                    <Layers className="h-4 w-4 text-primary" />
+                    <Layers className="h-4 w-4 text-gold-700 dark:text-gold-400" />
                     {plan.name}
                   </CardTitle>
                   <Badge variant={plan.is_active ? "default" : "secondary"}>

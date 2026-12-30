@@ -111,9 +111,9 @@ export function RoomStatusBoard({
                   key={room.id}
                   className={cn(
                     "flex flex-col gap-2 rounded-lg border p-3 transition-colors",
-                    room.status === "vacant" && "border-emerald-200/80 dark:border-emerald-900",
-                    room.status === "dirty" && "border-amber-200/80 dark:border-amber-900",
-                    room.status === "occupied" && "border-blue-200/80 dark:border-blue-900",
+                    room.status === "vacant" && "border-forest-700/40 dark:border-forest-700",
+                    room.status === "dirty" && "border-gold-600/40 dark:border-gold-400",
+                    room.status === "occupied" && "border-gold-600/40 dark:border-gold-400",
                     room.status === "out_of_order" && "border-red-200/80 dark:border-red-900",
                   )}
                 >
@@ -128,7 +128,7 @@ export function RoomStatusBoard({
                         {room.floor ? ` · Fl ${room.floor}` : ""}
                       </p>
                     </div>
-                    <Badge className={cn("shrink-0", ROOM_STATUS_CLASS[room.status])} variant="secondary">
+                    <Badge className={cn("shrink-0", ROOM_STATUS_CLASS[room.status])} variant="outline">
                       {BOARD_STATUS_LABEL[room.status]}
                     </Badge>
                   </div>

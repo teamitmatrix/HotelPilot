@@ -8,7 +8,7 @@ export function ImpersonationBanner() {
   if (!user?.is_impersonating) return null;
 
   return (
-    <div className="flex items-center justify-between gap-3 border-b bg-amber-500/15 px-4 py-2 text-sm text-amber-950 dark:text-amber-100">
+    <div className="flex items-center justify-between gap-3 border-b border-gold-600/40 bg-gold-100 px-4 py-2 text-sm text-forest-800 dark:border-gold-400/40 dark:bg-gold-400/15 dark:text-ivory">
       <div className="min-w-0">
         <p>
           Viewing as{" "}

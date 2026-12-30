@@ -170,7 +170,16 @@ export default function InvoicesArReportPage() {
                           {String(inv.posting_date || inv.due_date || "—")}
                         </TableCell>
                         <TableCell>
-                          <Badge variant="secondary">{String(inv.status || "—")}</Badge>
+                          <Badge
+                            variant="outline"
+                            className={
+                              String(inv.status).toLowerCase() === "paid" || String(inv.status).toLowerCase() === "settled"
+                                ? "border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
+                                : "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
+                            }
+                          >
+                            {String(inv.status || "—")}
+                          </Badge>
                         </TableCell>
                         <TableCell className="text-right tabular-nums">
                           {formatMoney(inv.grand_total ?? inv.total, currency)}
@@ -201,7 +210,7 @@ function Kpi({ label, value }: { label: string; value: string }) {
         <CardTitle className="text-sm font-medium text-muted-foreground">{label}</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="text-2xl font-semibold tabular-nums">{value}</div>
+        <div className="text-2xl font-semibold tabular-nums text-gold-700 dark:text-gold-400">{value}</div>
       </CardContent>
     </Card>
   );

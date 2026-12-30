@@ -232,7 +232,7 @@ export default function DynamicRatesPage() {
 
   return (
     <div className="flex flex-col">
-      <header className="flex h-14 items-center gap-4 border-b bg-background px-6">
+      <header className="flex h-14 items-center gap-4 border-b border-gold-100 bg-background px-6 dark:border-border">
         <SidebarTrigger />
         <Separator orientation="vertical" className="h-6" />
         <h1 className="text-lg font-semibold">Dynamic rates</h1>
@@ -343,7 +343,7 @@ export default function DynamicRatesPage() {
                         key={cell.iso}
                         className={`flex min-h-[72px] flex-col items-center justify-between rounded-md border p-1.5 ${
                           planned
-                            ? "border-emerald-500/40 bg-emerald-500/10"
+                            ? "border-forest-700/40 bg-forest-50 dark:bg-forest-800/40"
                             : "border-border/60 bg-background"
                         }`}
                       >

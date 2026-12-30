@@ -91,6 +91,7 @@ AUTH_EXEMPT_PREFIXES = (
     "/api/v1/auth/",
     "/api/v1/health",
     "/api/v1/schema/",
+    "/api/ui-config/",
     "/api/v1/webhooks/",
     "/api/v1/billing/config",
     "/api/v1/guest/",

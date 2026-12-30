@@ -112,7 +112,7 @@ export default function RoomMovesVipReportPage() {
             ].map((c) => (
               <Card key={c.label}>
                 <CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">{c.label}</CardTitle></CardHeader>
-                <CardContent><div className="text-2xl font-semibold tabular-nums">{c.value}</div></CardContent>
+                <CardContent><div className="text-2xl font-semibold tabular-nums text-gold-700 dark:text-gold-400">{c.value}</div></CardContent>
               </Card>
             ))}
           </div>
@@ -168,15 +168,27 @@ export default function RoomMovesVipReportPage() {
                       <TableCell className="text-sm whitespace-nowrap">{String(r.check_in)}</TableCell>
                       <TableCell>
                         <div className="flex items-center gap-1.5 font-medium">
-                          {r.vip ? <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" /> : null}
+                          {r.vip ? <Star className="h-3.5 w-3.5 fill-gold-400 text-gold-600" /> : null}
                           {String(r.guest_name)}
                         </div>
                       </TableCell>
                       <TableCell>{String(r.room_number || "—")}</TableCell>
                       <TableCell className="space-x-1">
-                        {r.vip ? <Badge>VIP</Badge> : null}
-                        {r.is_repeat ? <Badge variant="secondary">Repeat</Badge> : null}
-                        {r.loyalty_tier ? <Badge variant="outline" className="capitalize">{String(r.loyalty_tier)}</Badge> : null}
+                        {r.vip ? (
+                          <Badge variant="outline" className="border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400">
+                            VIP
+                          </Badge>
+                        ) : null}
+                        {r.is_repeat ? (
+                          <Badge variant="outline" className="border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory">
+                            Repeat
+                          </Badge>
+                        ) : null}
+                        {r.loyalty_tier ? (
+                          <Badge variant="outline" className="capitalize border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400">
+                            {String(r.loyalty_tier)}
+                          </Badge>
+                        ) : null}
                         {r.tags ? <Badge variant="outline">{String(r.tags)}</Badge> : null}
                       </TableCell>
                       <TableCell className="max-w-[280px] truncate text-xs text-muted-foreground">

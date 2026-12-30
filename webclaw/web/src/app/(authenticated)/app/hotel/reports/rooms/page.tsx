@@ -225,7 +225,14 @@ export default function RoomsStatusReportPage() {
                               variant={
                                 room.status === "dirty" || room.status === "out_of_order"
                                   ? "destructive"
-                                  : "secondary"
+                                  : "outline"
+                              }
+                              className={
+                                room.status === "dirty" || room.status === "out_of_order"
+                                  ? undefined
+                                  : room.status === "occupied"
+                                    ? "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
+                                    : "border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
                               }
                             >
                               {statusLabel(room.status)}
@@ -255,7 +262,7 @@ function Kpi({ label, value }: { label: string; value: number }) {
         <CardTitle className="text-sm font-medium text-muted-foreground">{label}</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="text-2xl font-semibold">{value}</div>
+        <div className="text-2xl font-semibold text-gold-700 dark:text-gold-400">{value}</div>
       </CardContent>
     </Card>
   );

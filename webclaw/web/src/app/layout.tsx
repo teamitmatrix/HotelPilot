@@ -18,6 +18,14 @@ export const metadata: Metadata = {
   title: "HotelPilot Central Admin",
   description: "Platform management for HotelPilot — hotels, subscriptions, accounting, and operations.",
   manifest: "/manifest.json",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/hotelpilot-logo/hotelpilot-favicon.svg", type: "image/svg+xml" },
+      { url: "/hotelpilot-logo/hotelpilot-favicon.png", type: "image/png", sizes: "512x512" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+  },
   appleWebApp: {
     capable: true,
     title: "HotelPilot Ops",
@@ -26,7 +34,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0f172a",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#223A2B" },
+    { media: "(prefers-color-scheme: dark)", color: "#16261C" },
+  ],
 };
 
 export default function RootLayout({

@@ -106,7 +106,7 @@ export default function GuestInboxPage() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="flex h-14 items-center gap-2 border-b px-4">
+      <header className="flex h-14 items-center gap-2 border-b border-gold-100 bg-background px-4 dark:border-border">
         <SidebarTrigger />
         <Separator orientation="vertical" className="h-6" />
         <h1 className="text-lg font-semibold">Guest inbox</h1>
@@ -150,13 +150,29 @@ export default function GuestInboxPage() {
                       key={String(t.id)}
                       type="button"
                       onClick={() => setSelectedId(String(t.id))}
-                      className={`w-full rounded-md border px-3 py-2 text-left text-sm hover:bg-muted/50 ${
-                        selectedId === t.id ? "border-primary bg-muted/40" : ""
+                      className={`w-full rounded-md border px-3 py-2 text-left text-sm hover:bg-gold-100/60 dark:hover:bg-gold-400/10 ${
+                        selectedId === t.id
+                          ? "border-gold-600 bg-gold-100 dark:border-gold-400 dark:bg-gold-400/15"
+                          : ""
                       }`}
                     >
                       <div className="flex items-center gap-2">
-                        <Badge variant="outline">{String(t.channel)}</Badge>
-                        <Badge variant="secondary">{String(t.status)}</Badge>
+                        <Badge
+                          variant="outline"
+                          className="border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
+                        >
+                          {String(t.channel)}
+                        </Badge>
+                        <Badge
+                          variant="outline"
+                          className={
+                            String(t.status) === "closed"
+                              ? "border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
+                              : "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
+                          }
+                        >
+                          {String(t.status)}
+                        </Badge>
                         <span className="truncate font-medium">
                           {String(t.guest_name || t.external_address || "Guest")}
                         </span>
@@ -229,7 +245,7 @@ export default function GuestInboxPage() {
                           key={String(m.id)}
                           className={`rounded-md px-3 py-2 text-sm ${
                             m.direction === "outbound"
-                              ? "ml-6 bg-primary/10"
+                              ? "ml-6 bg-gold-100 text-forest-800 dark:bg-gold-400/15 dark:text-ivory"
                               : "mr-6 bg-muted"
                           }`}
                         >

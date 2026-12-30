@@ -225,7 +225,7 @@ export default function HotelBillingPage() {
 
   return (
     <div className="flex flex-col">
-      <header className="flex h-14 items-center gap-4 border-b bg-background px-6">
+      <header className="flex h-14 items-center gap-4 border-b border-gold-100 bg-background px-6 dark:border-border">
         <SidebarTrigger />
         <Separator orientation="vertical" className="h-6" />
         <h1 className="text-lg font-semibold">Guest billing</h1>
@@ -276,17 +276,18 @@ export default function HotelBillingPage() {
                         <button
                           type="button"
                           onClick={() => setSelectedId(f.id)}
-                          className={`w-full px-4 py-3 text-left hover:bg-accent/50 ${selected?.id === f.id ? "bg-accent" : ""}`}
+                          className={`w-full px-4 py-3 text-left hover:bg-gold-100/70 dark:hover:bg-gold-400/10 ${selected?.id === f.id ? "bg-gold-100 dark:bg-gold-400/15" : ""}`}
                         >
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-sm font-medium">{guestName(f)}</span>
                             <Badge
-                              variant={
+                              variant="outline"
+                              className={
                                 f.status === "open"
-                                  ? "default"
+                                  ? "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
                                   : f.status === "cancelled"
-                                    ? "outline"
-                                    : "secondary"
+                                    ? "border-destructive/40 text-destructive"
+                                    : "border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
                               }
                             >
                               {f.status}
@@ -322,7 +323,7 @@ export default function HotelBillingPage() {
                       </div>
                       <div className="text-right">
                         <p className="text-xs text-muted-foreground">Balance due</p>
-                        <p className="text-xl font-semibold">{formatMoney(selected.balance, currency)}</p>
+                        <p className="text-xl font-semibold text-gold-700 dark:text-gold-400">{formatMoney(selected.balance, currency)}</p>
                       </div>
                     </CardHeader>
                     {perms.canWriteFolios && selected.status === "open" ? (

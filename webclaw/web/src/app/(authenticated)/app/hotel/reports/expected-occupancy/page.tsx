@@ -155,7 +155,7 @@ export default function ExpectedOccupancyReportPage() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-semibold tabular-nums">{card.value}</div>
+                  <div className="text-2xl font-semibold tabular-nums text-gold-700 dark:text-gold-400">{card.value}</div>
                 </CardContent>
               </Card>
             ))}

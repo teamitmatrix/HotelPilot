@@ -204,7 +204,7 @@ export default function ApiPlatformPage() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="flex h-14 items-center gap-3 border-b px-4">
+      <header className="flex h-14 items-center gap-3 border-b border-gold-100 bg-background px-4 dark:border-border">
         <SidebarTrigger />
         <div className="flex-1">
           <h2 className="text-2xl font-bold tracking-tight">API & webhooks</h2>
@@ -229,7 +229,7 @@ export default function ApiPlatformPage() {
             <CardHeader className="pb-2">
               <CardTitle className="text-sm text-muted-foreground">Active keys</CardTitle>
             </CardHeader>
-            <CardContent className="text-2xl font-bold">
+            <CardContent className="text-2xl font-bold text-gold-700 dark:text-gold-400">
               {overview?.keys_active ?? 0}
             </CardContent>
           </Card>
@@ -237,7 +237,7 @@ export default function ApiPlatformPage() {
             <CardHeader className="pb-2">
               <CardTitle className="text-sm text-muted-foreground">Total keys</CardTitle>
             </CardHeader>
-            <CardContent className="text-2xl font-bold">
+            <CardContent className="text-2xl font-bold text-gold-700 dark:text-gold-400">
               {overview?.keys_total ?? 0}
             </CardContent>
           </Card>
@@ -245,7 +245,7 @@ export default function ApiPlatformPage() {
             <CardHeader className="pb-2">
               <CardTitle className="text-sm text-muted-foreground">Active webhooks</CardTitle>
             </CardHeader>
-            <CardContent className="text-2xl font-bold">
+            <CardContent className="text-2xl font-bold text-gold-700 dark:text-gold-400">
               {overview?.webhooks_active ?? 0}
             </CardContent>
           </Card>
@@ -261,7 +261,7 @@ export default function ApiPlatformPage() {
             <CardHeader className="pb-2">
               <CardTitle className="text-sm text-muted-foreground">Failed today</CardTitle>
             </CardHeader>
-            <CardContent className="text-2xl font-bold">
+            <CardContent className="text-2xl font-bold text-gold-700 dark:text-gold-400">
               {overview?.deliveries_failed_today ?? 0}
             </CardContent>
           </Card>
@@ -270,7 +270,7 @@ export default function ApiPlatformPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <Radio className="h-4 w-4" />
+              <Radio className="h-4 w-4 text-gold-700 dark:text-gold-400" />
               Default rate limits
             </CardTitle>
           </CardHeader>
@@ -318,7 +318,7 @@ export default function ApiPlatformPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <KeyRound className="h-4 w-4" />
+              <KeyRound className="h-4 w-4 text-gold-700 dark:text-gold-400" />
               API keys
             </CardTitle>
           </CardHeader>
@@ -353,7 +353,7 @@ export default function ApiPlatformPage() {
               </Button>
             </div>
             {createdSecret && (
-              <div className="rounded-md border bg-muted/40 p-3 text-sm">
+              <div className="rounded-md border border-gold-600/30 bg-accent p-3 text-sm text-forest-800 dark:text-ivory">
                 <p className="font-medium mb-1">Copy this key now — it won&apos;t be shown again</p>
                 <code className="break-all text-xs">{createdSecret}</code>
               </div>
@@ -390,11 +390,26 @@ export default function ApiPlatformPage() {
                         <TableCell>{k.rate_limit_per_min}/min</TableCell>
                         <TableCell>
                           {k.revoked_at ? (
-                            <Badge variant="secondary">Revoked</Badge>
+                            <Badge
+                              variant="outline"
+                              className="border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
+                            >
+                              Revoked
+                            </Badge>
                           ) : k.is_active ? (
-                            <Badge>Active</Badge>
+                            <Badge
+                              variant="outline"
+                              className="border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
+                            >
+                              Active
+                            </Badge>
                           ) : (
-                            <Badge variant="outline">Inactive</Badge>
+                            <Badge
+                              variant="outline"
+                              className="border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
+                            >
+                              Inactive
+                            </Badge>
                           )}
                         </TableCell>
                         <TableCell className="space-x-1">
@@ -436,7 +451,7 @@ export default function ApiPlatformPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <Webhook className="h-4 w-4" />
+              <Webhook className="h-4 w-4 text-gold-700 dark:text-gold-400" />
               Webhook endpoints
             </CardTitle>
           </CardHeader>
@@ -475,7 +490,7 @@ export default function ApiPlatformPage() {
               </Button>
             </div>
             {hookSecret && (
-              <div className="rounded-md border bg-muted/40 p-3 text-sm">
+              <div className="rounded-md border border-gold-600/30 bg-accent p-3 text-sm text-forest-800 dark:text-ivory">
                 <p className="font-medium mb-1">Signing secret (copy once)</p>
                 <code className="break-all text-xs">{hookSecret}</code>
               </div>
@@ -515,7 +530,14 @@ export default function ApiPlatformPage() {
                           )}
                         </TableCell>
                         <TableCell>
-                          <Badge variant={w.is_active ? "default" : "secondary"}>
+                          <Badge
+                            variant="outline"
+                            className={
+                              w.is_active
+                                ? "border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
+                                : "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
+                            }
+                          >
                             {w.is_active ? "Active" : "Off"}
                           </Badge>
                         </TableCell>
@@ -581,12 +603,13 @@ export default function ApiPlatformPage() {
                       <TableCell>{d.event_type}</TableCell>
                       <TableCell>
                         <Badge
-                          variant={
-                            d.status === "success"
-                              ? "default"
-                              : d.status === "failed"
-                                ? "destructive"
-                                : "secondary"
+                          variant={d.status === "failed" ? "destructive" : "outline"}
+                          className={
+                            d.status === "failed"
+                              ? ""
+                              : d.status === "success"
+                                ? "border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
+                                : "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
                           }
                         >
                           {d.status}

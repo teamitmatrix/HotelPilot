@@ -379,7 +379,7 @@ export function HotelNotificationsPanel() {
                   <span
                     className={
                       log.status === "sent"
-                        ? "text-green-700 dark:text-green-400"
+                        ? "text-forest-800 dark:text-gold-400"
                         : log.status === "failed"
                           ? "text-destructive"
                           : "text-muted-foreground"

@@ -93,7 +93,7 @@ export function PlatformGeneralSettings() {
   return (
     <div className="space-y-6">
       {message && (
-        <div className="rounded-md border border-primary/20 bg-primary/5 p-3 text-sm">{message}</div>
+        <div className="rounded-md border border-gold-600/30 bg-accent p-3 text-sm text-forest-800 dark:text-ivory">{message}</div>
       )}
 
       <Card>
@@ -349,15 +349,24 @@ export function PlatformIntegrationsSettings() {
 
   const statusBadge = (status?: string) => {
     const s = (status || "unknown").toLowerCase();
-    const variant =
-      s === "ok" || s === "healthy" ? "default" : s === "unconfigured" ? "secondary" : "destructive";
-    return <Badge variant={variant}>{s}</Badge>;
+    const className =
+      s === "ok" || s === "healthy"
+        ? "border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
+        : s === "unconfigured"
+          ? "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
+          : "";
+    const variant = s === "ok" || s === "healthy" || s === "unconfigured" ? "outline" : "destructive";
+    return (
+      <Badge variant={variant} className={className}>
+        {s}
+      </Badge>
+    );
   };
 
   return (
     <div className="space-y-6">
       {message && (
-        <div className="rounded-md border border-primary/20 bg-primary/5 p-3 text-sm">{message}</div>
+        <div className="rounded-md border border-gold-600/30 bg-accent p-3 text-sm text-forest-800 dark:text-ivory">{message}</div>
       )}
       <p className="text-sm text-muted-foreground">
         Secrets are masked after save. Leave a masked value unchanged to keep the existing key.

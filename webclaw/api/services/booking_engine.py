@@ -51,10 +51,18 @@ def _dec(val) -> Decimal:
 
 def ensure_schema(conn) -> None:
     try:
+        import sys
+        from env_loader import pms_root
+        root = pms_root()
+        if root not in sys.path:
+            sys.path.insert(0, root)
         from hospitalityclaw.init_db import init_db
         init_db(conn)
     except Exception:
-        pass
+        try:
+            conn.rollback()
+        except Exception:
+            pass
 
 
 def _parse_settings(raw) -> dict:
@@ -208,7 +216,10 @@ def search_availability(
             except ValueError:
                 continue
             except Exception:
-                pass
+                try:
+                    conn.rollback()
+                except Exception:
+                    pass
 
             avail = _availability_for_type(conn, tenant_id, hotel_id, rt_id, check_in, check_out)
             if avail <= 0:

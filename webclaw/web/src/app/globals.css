@@ -39,7 +39,20 @@
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
 
-  /* SaaS design system tokens */
+  /* HotelPilot brand tokens */
+  --color-forest-950: var(--forest-950);
+  --color-forest-900: var(--forest-900);
+  --color-forest-800: var(--forest-800);
+  --color-forest-700: var(--forest-700);
+  --color-forest-100: var(--forest-100);
+  --color-forest-50: var(--forest-50);
+  --color-gold-700: var(--gold-700);
+  --color-gold-600: var(--gold-600);
+  --color-gold-400: var(--gold-400);
+  --color-gold-100: var(--gold-100);
+  --color-ivory: var(--ivory);
+
+  /* Legacy aliases so existing navy/slate utilities pick up the brand palette */
   --color-navy-950: var(--navy-950);
   --color-navy-900: var(--navy-900);
   --color-navy-800: var(--navy-800);
@@ -62,86 +75,103 @@
 :root {
   --radius: 0.625rem;
 
-  /* Brand palette */
-  --primary-navy: #0f172a;
-  --navy-950: #020617;
-  --navy-900: #0f172a;
-  --navy-800: #1e293b;
-  --navy-700: #334155;
+  /* Logo palette */
+  --forest-950: #16261c;
+  --forest-900: #1c3023;
+  --forest-800: #223a2b;
+  --forest-700: #506356;
+  --forest-100: #daddd7;
+  --forest-50: #e6e8e2;
+  --gold-700: #7e5d1f;
+  --gold-600: #9a7126;
+  --gold-400: #c9a254;
+  --gold-100: #e3dcca;
+  --ivory: #f3f3ee;
+
+  /* Legacy navy names mapped onto forest */
+  --primary-navy: var(--forest-800);
+  --navy-950: var(--forest-950);
+  --navy-900: var(--forest-800);
+  --navy-800: var(--forest-900);
+  --navy-700: var(--forest-700);
   --danger-red: #dc2626;
   --danger-red-hover: #b91c1c;
-  --surface-bg: #f2f2f2;
-  --card-bg: #ffffff;
+  --surface-bg: var(--ivory);
+  --card-bg: var(--gold-100);
 
   /* Semantic tokens mapped to palette */
-  --background: #f2f2f2;
-  --foreground: #0f172a;
-  --card: #ffffff;
-  --card-foreground: #0f172a;
+  --background: var(--ivory);
+  --foreground: var(--forest-800);
+  --card: var(--gold-100);
+  --card-foreground: var(--forest-800);
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --primary: #0f172a;
-  --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #0f172a;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --accent: #f1f5f9;
-  --accent-foreground: #0f172a;
+  --popover-foreground: var(--forest-800);
+  --primary: var(--forest-800);
+  --primary-foreground: var(--ivory);
+  --secondary: var(--forest-50);
+  --secondary-foreground: var(--forest-800);
+  --muted: var(--forest-50);
+  --muted-foreground: var(--forest-700);
+  --accent: var(--gold-100);
+  --accent-foreground: var(--forest-800);
   --destructive: #dc2626;
-  --border: #e2e8f0;
-  --input: #e2e8f0;
-  --ring: #1e293b;
-  --chart-1: #0f172a;
-  --chart-2: #1e293b;
-  --chart-3: #dc2626;
-  --chart-4: #64748b;
-  --chart-5: #94a3b8;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #0f172a;
-  --sidebar-primary: #0f172a;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: color-mix(in srgb, #0f172a 10%, white);
-  --sidebar-accent-foreground: #0f172a;
-  --sidebar-border: #e2e8f0;
-  --sidebar-ring: #1e293b;
+  --border: #cdd2cb;
+  --input: #cdd2cb;
+  --ring: var(--gold-600);
+  --chart-1: var(--forest-800);
+  --chart-2: var(--gold-600);
+  --chart-3: var(--forest-700);
+  --chart-4: var(--gold-400);
+  --chart-5: var(--forest-100);
+  --sidebar: var(--forest-50);
+  --sidebar-foreground: var(--forest-800);
+  --sidebar-primary: var(--forest-800);
+  --sidebar-primary-foreground: var(--ivory);
+  --sidebar-accent: var(--gold-100);
+  --sidebar-accent-foreground: var(--forest-800);
+  --sidebar-border: #cdd2cb;
+  --sidebar-ring: var(--gold-600);
 }
 
 .dark {
-  --background: #0f172a;
-  --foreground: #f8fafc;
-  --card: #1e293b;
-  --card-foreground: #f8fafc;
-  --popover: #1e293b;
-  --popover-foreground: #f8fafc;
-  --primary: #f8fafc;
-  --primary-foreground: #0f172a;
-  --secondary: #334155;
-  --secondary-foreground: #f8fafc;
-  --muted: #334155;
-  --muted-foreground: #94a3b8;
-  --accent: #334155;
-  --accent-foreground: #f8fafc;
+  --background: var(--forest-950);
+  --foreground: var(--ivory);
+  --card: color-mix(in srgb, var(--gold-400) 26%, #1c1912);
+  --card-foreground: var(--ivory);
+  --popover: var(--forest-900);
+  --popover-foreground: var(--ivory);
+  --primary: var(--gold-400);
+  --primary-foreground: var(--forest-950);
+  --secondary: var(--forest-800);
+  --secondary-foreground: var(--ivory);
+  --muted: var(--forest-800);
+  --muted-foreground: var(--forest-100);
+  --accent: var(--forest-800);
+  --accent-foreground: var(--ivory);
   --destructive: #ef4444;
-  --border: color-mix(in srgb, #f8fafc 12%, transparent);
-  --input: color-mix(in srgb, #f8fafc 16%, transparent);
-  --ring: #94a3b8;
-  --chart-1: #94a3b8;
-  --chart-2: #cbd5e1;
-  --chart-3: #ef4444;
-  --chart-4: #64748b;
-  --chart-5: #e2e8f0;
-  --sidebar: #1e293b;
-  --sidebar-foreground: #f8fafc;
-  --sidebar-primary: #f8fafc;
-  --sidebar-primary-foreground: #0f172a;
-  --sidebar-accent: color-mix(in srgb, #f8fafc 10%, transparent);
-  --sidebar-accent-foreground: #f8fafc;
-  --sidebar-border: color-mix(in srgb, #f8fafc 12%, transparent);
-  --sidebar-ring: #94a3b8;
-  --surface-bg: #0f172a;
-  --card-bg: #1e293b;
-  --primary-navy: #f8fafc;
+  --border: color-mix(in srgb, var(--ivory) 14%, transparent);
+  --input: color-mix(in srgb, var(--ivory) 16%, transparent);
+  --ring: var(--gold-400);
+  --chart-1: var(--gold-400);
+  --chart-2: var(--ivory);
+  --chart-3: var(--gold-600);
+  --chart-4: var(--forest-700);
+  --chart-5: var(--forest-100);
+  --sidebar: var(--forest-900);
+  --sidebar-foreground: var(--ivory);
+  --sidebar-primary: var(--gold-400);
+  --sidebar-primary-foreground: var(--forest-950);
+  --sidebar-accent: color-mix(in srgb, var(--ivory) 10%, transparent);
+  --sidebar-accent-foreground: var(--ivory);
+  --sidebar-border: color-mix(in srgb, var(--ivory) 14%, transparent);
+  --sidebar-ring: var(--gold-400);
+  --surface-bg: var(--forest-950);
+  --card-bg: color-mix(in srgb, var(--gold-400) 26%, #1c1912);
+  --primary-navy: var(--ivory);
+  --navy-950: var(--forest-950);
+  --navy-900: var(--forest-800);
+  --navy-800: var(--forest-900);
+  --navy-700: var(--forest-700);
   --danger-red: #ef4444;
   --danger-red-hover: #dc2626;
 }
@@ -158,22 +188,22 @@
 /* Metric / KPI card accent helper */
 @layer utilities {
   .kpi-card {
-    @apply border border-slate-200 bg-card shadow-sm border-t-4 border-t-navy-900;
+    @apply border border-border bg-card shadow-sm border-t-4 border-t-primary;
   }
   .kpi-card-warning {
-    @apply border border-slate-200 bg-card shadow-sm border-t-4 border-t-red-500;
+    @apply border border-border bg-card shadow-sm border-t-4 border-t-red-500;
   }
   .kpi-card-success {
-    @apply border border-slate-200 bg-card shadow-sm border-t-4 border-t-emerald-500;
+    @apply border border-border bg-card shadow-sm border-t-4 border-t-forest-700;
   }
 }
 
 /* Sidebar / Header Chat Control Buttons */
 .ai-chat-btn,
 .close-chat-btn {
-  background-color: #0f172a !important;
-  color: #ffffff !important;
-  border: 1px solid #1e293b !important;
+  background-color: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+  border: 1px solid var(--forest-900) !important;
   font-weight: 500;
   border-radius: 8px;
   transition: background-color 0.2s ease-in-out;
@@ -181,30 +211,32 @@
 
 .ai-chat-btn:hover,
 .close-chat-btn:hover {
-  background-color: #1e293b !important;
-  color: #ffffff !important;
+  background-color: var(--forest-900) !important;
+  color: var(--primary-foreground) !important;
 }
 
 .close-chat-btn svg,
 .ai-chat-btn svg {
-  stroke: #ffffff !important;
+  stroke: var(--primary-foreground) !important;
   fill: transparent;
 }
 
 /* Chat Drawer / Main Window Container */
 .ai-assistant-container,
 .chat-window-wrapper {
-  background-color: #f1f5f9 !important;
-  border-left: 1px solid #cbd5e1 !important;
+  background-color: var(--muted) !important;
+  border-left: 1px solid var(--border) !important;
 }
 
 /* Chat Header Bar */
 .ai-assistant-header {
-  background-color: #0f172a !important;
-  color: #ffffff !important;
+  background-color: var(--forest-900) !important;
+  color: var(--ivory) !important;
   padding: 12px 16px;
 }
 
-.ai-assistant-header * {
-  color: #ffffff !important;
+.ai-assistant-header,
+.ai-assistant-header button,
+.ai-assistant-header svg {
+  color: var(--primary-foreground);
 }

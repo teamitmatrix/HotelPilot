@@ -80,7 +80,7 @@ export default function SkillLayout({ children }: { children: React.ReactNode })
 
   return (
     <div className="flex flex-col h-full">
-      <header className="flex h-14 items-center gap-4 border-b bg-background px-6 shrink-0">
+      <header className="flex h-14 items-center gap-4 border-b border-gold-100 bg-background px-6 shrink-0 dark:border-border">
         <SidebarTrigger />
         <Separator orientation="vertical" className="h-6" />
         <BreadcrumbNav items={breadcrumbItems} />
@@ -88,7 +88,7 @@ export default function SkillLayout({ children }: { children: React.ReactNode })
           <ConnectionStatus />
           {uiConfig && (
             <Badge variant="secondary" className="text-[10px] gap-1">
-              <span className="h-1.5 w-1.5 rounded-full bg-green-500 inline-block" />
+              <span className="h-1.5 w-1.5 rounded-full bg-gold-600 dark:bg-gold-400 inline-block" />
               UI
             </Badge>
           )}

@@ -95,7 +95,7 @@ export default function UsagePage() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="flex h-14 items-center gap-3 border-b px-4">
+      <header className="flex h-14 items-center gap-3 border-b border-gold-100 bg-background px-4 dark:border-border">
         <SidebarTrigger />
         <div className="flex-1">
           <h2 className="text-2xl font-bold tracking-tight">Usage & add-ons</h2>
@@ -127,7 +127,7 @@ export default function UsagePage() {
                 Hotels tracked
               </CardTitle>
             </CardHeader>
-            <CardContent className="text-2xl font-bold">{usage.length}</CardContent>
+            <CardContent className="text-2xl font-bold text-gold-700 dark:text-gold-400">{usage.length}</CardContent>
           </Card>
           <Card>
             <CardHeader className="pb-2">
@@ -145,14 +145,14 @@ export default function UsagePage() {
                 Catalog add-ons
               </CardTitle>
             </CardHeader>
-            <CardContent className="text-2xl font-bold">{addons.length}</CardContent>
+            <CardContent className="text-2xl font-bold text-gold-700 dark:text-gold-400">{addons.length}</CardContent>
           </Card>
         </div>
 
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <Gauge className="h-4 w-4" />
+              <Gauge className="h-4 w-4 text-gold-700 dark:text-gold-400" />
               Usage vs limits
             </CardTitle>
           </CardHeader>
@@ -229,7 +229,12 @@ export default function UsagePage() {
                             {over ? (
                               <Badge variant="destructive">Over limit</Badge>
                             ) : (
-                              <Badge variant="secondary">OK</Badge>
+                              <Badge
+                                variant="outline"
+                                className="border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
+                              >
+                                OK
+                              </Badge>
                             )}
                           </TableCell>
                         </TableRow>

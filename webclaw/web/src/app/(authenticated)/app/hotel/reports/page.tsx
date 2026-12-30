@@ -547,7 +547,7 @@ export default function HotelReportsHubPage() {
 
   return (
     <div className="flex flex-col">
-      <header className="flex h-14 items-center gap-4 border-b bg-background px-6">
+      <header className="flex h-14 items-center gap-4 border-b border-gold-100 bg-background px-6 dark:border-border">
         <SidebarTrigger />
         <Separator orientation="vertical" className="h-6" />
         <h1 className="text-lg font-semibold">Reports</h1>
@@ -590,10 +590,10 @@ export default function HotelReportsHubPage() {
                       const starred = favorites.includes(card.href);
                       return (
                         <Link key={card.href} href={card.href} className="group relative">
-                          <Card className="h-full transition-colors group-hover:border-foreground/30">
+                          <Card className="h-full transition-colors group-hover:border-gold-600/40">
                             <CardHeader className="flex flex-row items-start gap-3 space-y-0">
-                              <div className="rounded-md border bg-muted/40 p-2">
-                                <Icon className="h-4 w-4" />
+                              <div className="rounded-md border border-gold-100 bg-gold-100/60 p-2 dark:border-border dark:bg-gold-400/15">
+                                <Icon className="h-4 w-4 text-gold-700 dark:text-gold-400" />
                               </div>
                               <div className="min-w-0 flex-1 space-y-1 pr-8">
                                 <CardTitle className="text-base">{card.title}</CardTitle>
@@ -611,7 +611,7 @@ export default function HotelReportsHubPage() {
                                   className={cn(
                                     "h-4 w-4",
                                     starred
-                                      ? "fill-amber-400 text-amber-500"
+                                      ? "fill-gold-400 text-gold-600"
                                       : "text-muted-foreground",
                                   )}
                                 />

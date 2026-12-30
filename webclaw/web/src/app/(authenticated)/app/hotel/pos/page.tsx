@@ -107,7 +107,7 @@ export default function PosOutletPage() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="flex h-14 items-center gap-2 border-b px-4">
+      <header className="flex h-14 items-center gap-2 border-b border-gold-100 bg-background px-4 dark:border-border">
         <SidebarTrigger />
         <Separator orientation="vertical" className="h-6" />
         <h1 className="text-lg font-semibold">POS / outlets</h1>
@@ -159,7 +159,12 @@ export default function PosOutletPage() {
                     <div className="text-muted-foreground">
                       Folio {String(folio.folio_id)} · Balance {formatMoney(folio.balance, hotelCurrency())}
                     </div>
-                    <Badge className="mt-1" variant="secondary">{String(folio.reservation_status)}</Badge>
+                    <Badge
+                      className="mt-1 border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
+                      variant="outline"
+                    >
+                      {String(folio.reservation_status)}
+                    </Badge>
                   </div>
                 ) : null}
                 <div>
@@ -195,7 +200,12 @@ export default function PosOutletPage() {
                   ) : outlets.map((o: Record<string, unknown>) => (
                     <li key={String(o.id)} className="flex items-center justify-between rounded-md border px-3 py-2">
                       <span className="font-medium">{String(o.name)}</span>
-                      <Badge variant="outline">{String(o.default_charge_type || "fnb").toUpperCase()}</Badge>
+                      <Badge
+                        variant="outline"
+                        className="border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
+                      >
+                        {String(o.default_charge_type || "fnb").toUpperCase()}
+                      </Badge>
                     </li>
                   ))}
                 </ul>

@@ -91,11 +91,11 @@ export function WorkflowHints({
           : "translate-y-4 opacity-0"
       }`}
     >
-      <Card className="border-green-200 dark:border-green-800 bg-green-50/50 dark:bg-green-950/20 shadow-lg">
+      <Card className="border-gold-600/30 bg-accent shadow-lg">
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
             <CardTitle className="text-base flex items-center gap-2">
-              <CheckCircle2 className="h-5 w-5 text-green-600 dark:text-green-400" />
+              <CheckCircle2 className="h-5 w-5 text-gold-700 dark:text-gold-400" />
               {completedLabel(completedAction)} — Success
             </CardTitle>
             <Button

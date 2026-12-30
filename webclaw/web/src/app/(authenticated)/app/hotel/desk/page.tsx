@@ -390,7 +390,7 @@ export default function HotelDeskPage() {
   if (!canDesk) {
     return (
       <div className="flex flex-1 flex-col">
-        <header className="flex h-14 items-center gap-4 border-b bg-background px-6">
+        <header className="flex h-14 items-center gap-4 border-b border-gold-100 bg-background px-6 dark:border-border">
           <SidebarTrigger />
           <Separator orientation="vertical" className="h-6" />
           <h1 className="text-lg font-semibold">Front desk</h1>
@@ -404,7 +404,7 @@ export default function HotelDeskPage() {
 
   return (
     <div className="flex flex-col">
-      <header className="flex h-14 items-center gap-4 border-b bg-background px-6">
+      <header className="flex h-14 items-center gap-4 border-b border-gold-100 bg-background px-6 dark:border-border">
         <SidebarTrigger />
         <Separator orientation="vertical" className="h-6" />
         <h1 className="text-lg font-semibold">Front desk</h1>
@@ -490,7 +490,7 @@ export default function HotelDeskPage() {
               checkoutRequests.length > 0) && (
               <div className="flex flex-wrap gap-2 text-sm">
                 {arrivals.filter((r) => r.status === "pre_checked_in").length > 0 ? (
-                  <div className="rounded-md border border-violet-200 bg-violet-50 px-3 py-2 text-violet-900 dark:border-violet-900 dark:bg-violet-950/40 dark:text-violet-100">
+                  <div className="rounded-md border border-gold-600/40 bg-gold-100 px-3 py-2 text-gold-700 dark:border-gold-400/30 dark:bg-gold-400/15 dark:text-gold-400">
                     {
                       arrivals.filter((r) => r.status === "pre_checked_in").length
                     }{" "}
@@ -502,7 +502,7 @@ export default function HotelDeskPage() {
                   </div>
                 ) : null}
                 {checkoutRequests.length > 0 ? (
-                  <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
+                  <div className="rounded-md border border-gold-600/40 bg-gold-100 px-3 py-2 text-forest-800 dark:border-gold-400/30 dark:bg-gold-400/15 dark:text-ivory">
                     {checkoutRequests.length} checkout request
                     {checkoutRequests.length === 1 ? "" : "s"} waiting
                   </div>

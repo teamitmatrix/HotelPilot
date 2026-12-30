@@ -84,7 +84,7 @@ function PasswordRequirements({ password }: { password: string }) {
             !show
               ? "text-muted-foreground"
               : c.ok
-                ? "text-emerald-600 dark:text-emerald-400"
+                ? "text-forest-800 dark:text-gold-400"
                 : "text-destructive"
           }
         >
@@ -317,7 +317,14 @@ export function StaffManagementPanel() {
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <Badge variant={member.status === "active" ? "default" : "warning"}>
+                      <Badge
+                        variant="outline"
+                        className={
+                          member.status === "active"
+                            ? "border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
+                            : "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
+                        }
+                      >
                         {member.status === "active" ? "Active" : "Suspended"}
                       </Badge>
                     </TableCell>

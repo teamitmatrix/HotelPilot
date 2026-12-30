@@ -341,13 +341,13 @@ export function CheckOutDialog({
               </div>
               <div className="mt-1.5 flex items-center justify-between gap-2">
                 <span className="text-muted-foreground">Balance</span>
-                <span className={cn("font-medium", hasBalance && "text-amber-700 dark:text-amber-400")}>
+                <span className={cn("font-medium", hasBalance && "text-gold-700 dark:text-gold-400")}>
                   {formatMoney(selected.folio_balance, currency)}
                   {pay ? ` · ${pay.label}` : ""}
                 </span>
               </div>
               {hasBalance ? (
-                <p className="mt-2 text-xs text-amber-700 dark:text-amber-400">
+                <p className="mt-2 text-xs text-gold-700 dark:text-gold-400">
                   Settle the folio in Billing before check-out.
                   {onOpenBilling ? (
                     <>
@@ -670,7 +670,7 @@ export function WalkInDialog({
               </SelectContent>
             </Select>
             {form.check_in_now && !form.room_id ? (
-              <p className="text-xs text-amber-700 dark:text-amber-400">
+              <p className="text-xs text-gold-700 dark:text-gold-400">
                 Pick a vacant clean room to check the guest in now, or uncheck
                 &ldquo;Check in now&rdquo;.
               </p>
@@ -720,11 +720,11 @@ export function WalkInDialog({
         </div>
         <DialogFooter className="flex-col items-stretch gap-2 sm:flex-row sm:items-center">
           {form.check_in_now && !form.room_id ? (
-            <p className="flex-1 text-xs text-amber-700 dark:text-amber-400 sm:mr-auto">
+            <p className="flex-1 text-xs text-gold-700 dark:text-gold-400 sm:mr-auto">
               Select a clean vacant room before creating a check-in booking.
             </p>
           ) : form.room_type_id && !typeAvailable ? (
-            <p className="flex-1 text-xs text-amber-700 dark:text-amber-400 sm:mr-auto">
+            <p className="flex-1 text-xs text-gold-700 dark:text-gold-400 sm:mr-auto">
               Choose later dates or another room type — nothing is available for this stay.
             </p>
           ) : null}
@@ -815,9 +815,9 @@ export function ReservationDetailDialog({
   const pay = paymentStatus(reservation);
   const toneClass =
     pay.tone === "due"
-      ? "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-100"
+      ? "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
       : pay.tone === "paid"
-        ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100"
+        ? "border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
         : pay.tone === "closed"
           ? "bg-muted text-muted-foreground"
           : "bg-muted text-muted-foreground";
@@ -846,7 +846,10 @@ export function ReservationDetailDialog({
             <p className="font-medium">
               {reservationStatusLabel(reservation.status)}
               {reservation.checkout_requested_at ? (
-                <Badge className="ml-2" variant="secondary">
+                <Badge
+                  className="ml-2 border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
+                  variant="outline"
+                >
                   Checkout requested
                 </Badge>
               ) : null}
@@ -866,7 +869,7 @@ export function ReservationDetailDialog({
           </div>
           <div>
             <p className="text-xs text-muted-foreground">Payment</p>
-            <Badge className={cn(toneClass)} variant="secondary">
+            <Badge className={cn(toneClass)} variant="outline">
               {pay.label}
             </Badge>
           </div>
@@ -876,7 +879,7 @@ export function ReservationDetailDialog({
           <div className="rounded-md border bg-muted/30 p-3 text-sm">
             <p className="text-xs font-medium text-muted-foreground">Guest portal</p>
             {reservation.status === "pre_checked_in" ? (
-              <p className="mt-1 text-violet-700 dark:text-violet-300">
+              <p className="mt-1 text-gold-700 dark:text-gold-400">
                 Guest completed pre-check-in
                 {reservation.registration_signed_at ? " · registration signed" : ""}.
               </p>

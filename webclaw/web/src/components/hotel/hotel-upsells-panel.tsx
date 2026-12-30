@@ -187,8 +187,18 @@ export function HotelUpsellsPanel({ hotelId }: { hotelId: string }) {
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-medium">{offer.title}</span>
-                    <Badge variant="secondary">{offer.kind.replace(/_/g, " ")}</Badge>
-                    {!offer.enabled ? <Badge variant="outline">Disabled</Badge> : null}
+                    <Badge variant="outline" className="border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400">
+                      {offer.kind.replace(/_/g, " ")}
+                    </Badge>
+                    {!offer.enabled ? (
+                      <Badge variant="outline" className="border-gold-600/40 text-gold-700 dark:text-gold-400">
+                        Disabled
+                      </Badge>
+                    ) : (
+                      <Badge variant="outline" className="border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory">
+                        Enabled
+                      </Badge>
+                    )}
                   </div>
                   <p className="text-sm text-muted-foreground">
                     {offer.amount}

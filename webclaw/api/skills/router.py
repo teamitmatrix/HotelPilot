@@ -186,6 +186,7 @@ async def get_child_tables(skill: str):
     )
 
 
+@router.get("/api/ui-config/{skill}")
 @router.get("/api/v1/schema/ui-config/{skill}")
 async def get_ui_config(skill: str):
     """Return UIConfig for a skill.

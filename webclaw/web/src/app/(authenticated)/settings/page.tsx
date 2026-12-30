@@ -240,7 +240,15 @@ function UsersTab({
               <TableCell>
                 <div className="flex flex-wrap gap-1">
                   {u.roles.map((r) => (
-                    <Badge key={r.id} variant={r.name === "System Manager" ? "default" : "secondary"} className="gap-1">
+                    <Badge
+                      key={r.id}
+                      variant={r.name === "System Manager" ? "default" : "secondary"}
+                      className={`gap-1 ${
+                        r.name === "System Manager"
+                          ? "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
+                          : ""
+                      }`}
+                    >
                       {r.name}
                       <button
                         onClick={() => handleRemoveRole(u.id, r.id)}
@@ -271,7 +279,14 @@ function UsersTab({
                 {u.active_sessions ?? 0}
               </TableCell>
               <TableCell>
-                <Badge variant={u.status === "active" ? "default" : "destructive"}>
+                <Badge
+                  variant="outline"
+                  className={
+                    u.status === "active"
+                      ? "border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
+                      : "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"
+                  }
+                >
                   {u.status}
                 </Badge>
               </TableCell>
@@ -469,7 +484,7 @@ function RolesTab() {
                 key={r.id}
                 onClick={() => handleSelectRole(r)}
                 className={`flex w-full items-center justify-between rounded-md px-3 py-2 text-sm hover:bg-accent transition-colors ${
-                  selectedRole?.id === r.id ? "bg-accent" : ""
+                  selectedRole?.id === r.id ? "bg-gold-100 text-forest-800 dark:bg-gold-400/15 dark:text-ivory" : ""
                 }`}
               >
                 <div className="flex items-center gap-2">
@@ -515,7 +530,14 @@ function RolesTab() {
                         <TableCell className="font-mono text-xs">{p.skill}</TableCell>
                         <TableCell className="font-mono text-xs">{p.action_pattern}</TableCell>
                         <TableCell>
-                          <Badge variant={p.allowed ? "default" : "destructive"}>
+                          <Badge
+                            variant={p.allowed ? "outline" : "destructive"}
+                            className={
+                              p.allowed
+                                ? "border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory"
+                                : undefined
+                            }
+                          >
                             {p.allowed ? "Allow" : "Deny"}
                           </Badge>
                         </TableCell>
@@ -639,7 +661,7 @@ export default function SettingsPage() {
 
   return (
     <div className="flex flex-col">
-      <header className="flex h-14 items-center gap-4 border-b bg-background px-6">
+      <header className="flex h-14 items-center gap-4 border-b border-gold-100 bg-background px-6 dark:border-border">
         <SidebarTrigger />
         <Separator orientation="vertical" className="h-6" />
         <h1 className="text-lg font-semibold">Platform Settings</h1>

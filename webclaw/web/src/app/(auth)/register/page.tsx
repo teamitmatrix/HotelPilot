@@ -23,12 +23,12 @@ import { TimezoneSelect } from "@/components/timezone-select";
 import {
   ArrowLeft,
   ArrowRight,
-  Building2,
   Check,
   Loader2,
   Lock,
   Sparkles,
 } from "lucide-react";
+import { BrandLogo } from "@/components/brand-logo";
 
 const STEPS = [
   { id: 1, label: "Hotel info" },
@@ -221,11 +221,9 @@ export default function RegisterHotelPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <Card className="w-full max-w-2xl">
+      <Card className="w-full max-w-2xl overflow-hidden border-t-4 border-t-primary">
         <CardHeader className="text-center">
-          <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-            <Building2 className="h-6 w-6 text-primary" />
-          </div>
+          <BrandLogo variant="stacked" className="mx-auto mb-2 h-28" />
           <CardTitle className="text-2xl">Register with HotelPilot</CardTitle>
           <CardDescription>
             A private workspace for this property. Data never mixes with another hotel.
@@ -236,9 +234,9 @@ export default function RegisterHotelPage() {
                 <span
                   className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold ${
                     step > item.id
-                      ? "bg-primary text-primary-foreground"
+                      ? "bg-gold-600 text-ivory dark:bg-gold-400 dark:text-forest-950"
                       : step === item.id
-                        ? "bg-primary text-primary-foreground"
+                        ? "bg-primary text-primary-foreground ring-4 ring-gold-600/25"
                         : "bg-muted text-muted-foreground"
                   }`}
                 >
@@ -310,14 +308,14 @@ export default function RegisterHotelPage() {
                     onClick={() => set("plan_code", plan.code)}
                     className={`rounded-xl border p-4 text-left transition-colors ${
                       selected
-                        ? "border-primary bg-primary/5 ring-1 ring-primary"
+                        ? "border-gold-600 bg-accent/70 ring-1 ring-gold-600"
                         : "hover:bg-accent"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <p className="font-semibold">{plan.name}</p>
                       {plan.code === "business" && (
-                        <Badge variant="secondary" className="gap-1">
+                        <Badge className="gap-1 border-transparent bg-gold-100 text-gold-700 dark:bg-gold-400/20 dark:text-gold-400">
                           <Sparkles className="h-3 w-3" />
                           Popular
                         </Badge>
@@ -334,7 +332,7 @@ export default function RegisterHotelPage() {
                     <ul className="mt-3 space-y-1 text-xs">
                       {(plan.highlights || []).slice(0, 4).map((h) => (
                         <li key={h} className="flex items-center gap-1.5">
-                          <Check className="h-3 w-3 text-primary" />
+                          <Check className="h-3 w-3 text-gold-700 dark:text-gold-400" />
                           {h}
                         </li>
                       ))}
@@ -432,7 +430,7 @@ export default function RegisterHotelPage() {
           </div>
           <p className="text-center text-sm text-muted-foreground">
             Already registered?{" "}
-            <Link href="/login" className="text-primary underline">
+            <Link href="/login" className="text-gold-700 underline decoration-gold-600/40 hover:text-gold-600 dark:text-gold-400">
               Sign in
             </Link>
           </p>

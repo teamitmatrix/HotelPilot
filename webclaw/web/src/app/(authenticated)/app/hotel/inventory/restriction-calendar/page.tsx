@@ -76,7 +76,7 @@ export default function RestrictionCalendarPage() {
 
   return (
     <div className="flex flex-col">
-      <header className="flex h-14 items-center gap-4 border-b bg-background px-6">
+      <header className="flex h-14 items-center gap-4 border-b border-gold-100 bg-background px-6 dark:border-border">
         <SidebarTrigger />
         <Separator orientation="vertical" className="h-6" />
         <h1 className="text-lg font-semibold">Restriction calendar</h1>
@@ -192,8 +192,8 @@ export default function RestrictionCalendarPage() {
                               <td key={d} className="p-1 text-center align-middle">
                                 {flags.length ? (
                                   <Badge
-                                    variant={cell?.stop_sell ? "destructive" : "secondary"}
-                                    className="px-1 py-0 text-[10px]"
+                                    variant={cell?.stop_sell ? "destructive" : "outline"}
+                                    className={cell?.stop_sell ? "px-1 py-0 text-[10px]" : "px-1 py-0 text-[10px] border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400"}
                                   >
                                     {flags.join("·")}
                                   </Badge>

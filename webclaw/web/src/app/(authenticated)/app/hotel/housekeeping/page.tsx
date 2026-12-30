@@ -124,7 +124,7 @@ export default function HotelHousekeepingPage() {
   if (!perms.canToggleRoomStatus) {
     return (
       <div className="flex flex-1 flex-col">
-        <header className="flex h-12 shrink-0 items-center gap-2 border-b px-3 sm:h-14 sm:px-4">
+        <header className="flex h-12 shrink-0 items-center gap-2 border-b border-gold-100 bg-background px-3 dark:border-border sm:h-14 sm:px-4">
           <SidebarTrigger className="-ml-1" />
           <Separator orientation="vertical" className="mr-2 h-4" />
           <span className="text-sm font-medium">Housekeeping</span>
@@ -138,7 +138,7 @@ export default function HotelHousekeepingPage() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 border-b bg-background px-3 sm:h-14 sm:px-4">
+      <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 border-b border-gold-100 bg-background px-3 dark:border-border sm:h-14 sm:px-4">
         <SidebarTrigger className="-ml-1 size-9 touch-manipulation" />
         <Separator orientation="vertical" className="mr-1 hidden h-4 sm:mr-2 sm:block" />
         <div className="min-w-0 flex-1">

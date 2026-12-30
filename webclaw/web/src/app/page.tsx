@@ -10,7 +10,6 @@ import { postLoginPath } from "@/lib/auth-routing";
 import {
   ArrowRight,
   BedDouble,
-  Building2,
   CalendarDays,
   ChevronRight,
   DoorOpen,
@@ -20,6 +19,7 @@ import {
   Shield,
   Sparkles,
 } from "lucide-react";
+import { BrandLogo } from "@/components/brand-logo";
 
 const features = [
   {
@@ -123,8 +123,7 @@ export default function LandingPage() {
       <nav className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="mx-auto max-w-6xl flex h-16 items-center justify-between px-6">
           <Link href="/" className="flex items-center gap-2">
-            <Building2 className="h-6 w-6 text-primary" />
-            <span className="text-xl font-bold tracking-tight">HotelPilot</span>
+            <BrandLogo variant="horizontal" className="h-10" />
           </Link>
           <div className="flex items-center gap-3">
             {!loading && user ? (
@@ -153,14 +152,14 @@ export default function LandingPage() {
 
       {/* Hero */}
       <section className="mx-auto max-w-6xl px-6 py-20 text-center">
-        <Badge variant="secondary" className="mb-6 gap-1">
+        <Badge className="mb-6 gap-1 border-transparent bg-accent text-gold-700 dark:text-gold-400">
           <Sparkles className="h-3 w-3" />
           Property Management System
         </Badge>
         <h1 className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
           The operations cockpit
           <br />
-          <span className="text-primary">for your hotel</span>
+          <span className="text-gold-600 dark:text-gold-400">for your hotel</span>
         </h1>
         <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">
           Reservations, rooms, guests, and billing in one place. HotelPilot
@@ -194,12 +193,12 @@ export default function LandingPage() {
       </section>
 
       {/* Stats Bar */}
-      <section className="border-y bg-muted/40">
+      <section className="border-y border-gold-100 bg-muted/40 dark:border-border">
         <div className="mx-auto max-w-6xl px-6 py-8">
           <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
             {stats.map((stat) => (
               <div key={stat.label} className="text-center">
-                <div className="text-3xl font-bold tracking-tight">{stat.value}</div>
+                <div className="text-3xl font-bold tracking-tight text-gold-700 dark:text-gold-400">{stat.value}</div>
                 <div className="mt-1 text-sm text-muted-foreground">{stat.label}</div>
               </div>
             ))}
@@ -223,8 +222,8 @@ export default function LandingPage() {
             return (
               <Card key={feature.title} className="border-0 shadow-none bg-muted/40">
                 <CardContent className="pt-6">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 mb-4">
-                    <Icon className="h-5 w-5 text-primary" />
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent mb-4">
+                    <Icon className="h-5 w-5 text-gold-700 dark:text-gold-400" />
                   </div>
                   <h3 className="font-semibold mb-2">{feature.title}</h3>
                   <p className="text-sm text-muted-foreground leading-relaxed">
@@ -238,7 +237,7 @@ export default function LandingPage() {
       </section>
 
       {/* How It Works */}
-      <section className="border-y bg-muted/40">
+      <section className="border-y border-gold-100 bg-muted/40 dark:border-border">
         <div className="mx-auto max-w-6xl px-6 py-20">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold tracking-tight">
@@ -251,7 +250,7 @@ export default function LandingPage() {
           <div className="grid gap-8 md:grid-cols-3">
             {steps.map((step, i) => (
               <div key={step.number} className="relative">
-                <div className="text-5xl font-bold text-primary/15 mb-3">
+                <div className="text-5xl font-bold text-gold-600/30 dark:text-gold-400/30 mb-3">
                   {step.number}
                 </div>
                 <h3 className="font-semibold mb-2">{step.title}</h3>
@@ -283,8 +282,8 @@ export default function LandingPage() {
             return (
               <Card key={mod.title}>
                 <CardContent className="pt-6">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 mb-4">
-                    <Icon className="h-5 w-5 text-primary" />
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent mb-4">
+                    <Icon className="h-5 w-5 text-gold-700 dark:text-gold-400" />
                   </div>
                   <h3 className="font-semibold mb-2">{mod.title}</h3>
                   <p className="text-sm text-muted-foreground leading-relaxed">
@@ -302,8 +301,7 @@ export default function LandingPage() {
         <div className="mx-auto max-w-6xl px-6 py-8">
           <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
             <div className="flex items-center gap-2">
-              <Building2 className="h-5 w-5 text-primary" />
-              <span className="font-semibold">HotelPilot</span>
+              <BrandLogo variant="horizontal" className="h-8" />
               <span className="text-sm text-muted-foreground">
                 Property management for independent hotels
               </span>

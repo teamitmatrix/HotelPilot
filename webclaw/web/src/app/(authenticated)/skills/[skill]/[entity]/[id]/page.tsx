@@ -63,11 +63,11 @@ function formatFieldValue(key: string, value: unknown): string {
 
 function StatusBadge({ status, colors }: { status: string; colors?: Record<string, string> }) {
   const colorMap: Record<string, string> = {
-    green: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400",
-    blue: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400",
+    green: "border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory",
+    blue: "border-forest-700/40 bg-forest-50 text-forest-800 dark:bg-forest-800 dark:text-ivory",
     red: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
-    yellow: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
-    gray: "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400",
+    yellow: "border-gold-600/40 bg-gold-100 text-gold-700 dark:bg-gold-400/15 dark:text-gold-400",
+    gray: "bg-muted text-muted-foreground",
   };
   const defaultMap: Record<string, string> = {
     active: "green", submitted: "green", approved: "green", paid: "green", completed: "green",

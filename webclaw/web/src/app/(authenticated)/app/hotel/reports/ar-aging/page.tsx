@@ -93,7 +93,7 @@ export default function ArAgingReportPage() {
                   <CardTitle className="text-sm font-medium text-muted-foreground">{String(b.label)}</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-xl font-semibold tabular-nums">{formatMoney(b.balance, currency)}</div>
+                  <div className="text-xl font-semibold tabular-nums text-gold-700 dark:text-gold-400">{formatMoney(b.balance, currency)}</div>
                   <p className="text-xs text-muted-foreground">{String(b.folios)} folios</p>
                 </CardContent>
               </Card>

@@ -90,15 +90,19 @@ def ensure_schema(conn=None) -> None:
         # (room-type / all-rates / all-channels) when calendar is empty for that cell.
         try:
             conn.execute(
-                """INSERT OR IGNORE INTO hospitalityclaw_restriction_calendar
+                """INSERT INTO hospitalityclaw_restriction_calendar
                    (id, tenant_id, hotel_id, room_type_id, rate_plan_id, ota, stay_date,
                     stop_sell, closed_to_arrival, closed_to_departure, min_nights, max_nights, notes)
                    SELECT id, tenant_id, hotel_id, COALESCE(room_type_id, ''), '', '', stay_date,
                           stop_sell, closed_to_arrival, closed_to_departure, min_nights, max_nights, notes
-                   FROM hospitalityclaw_inventory_control"""
+                   FROM hospitalityclaw_inventory_control
+                   ON CONFLICT DO NOTHING"""
             )
         except Exception:
-            pass
+            try:
+                conn.rollback()
+            except Exception:
+                pass
         if own:
             conn.commit()
     finally:

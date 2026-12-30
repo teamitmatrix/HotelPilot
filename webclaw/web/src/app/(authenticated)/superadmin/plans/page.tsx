@@ -14,7 +14,8 @@ export default function PlansRedirect() {
   }, [router, searchParams]);
 
   return (
-    <div className="flex min-h-[40vh] items-center justify-center text-sm text-muted-foreground">
+    <div className="flex min-h-[40vh] items-center justify-center gap-3 text-sm text-muted-foreground">
+      <div className="h-5 w-5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
       Redirecting to Subscriptions…
     </div>
   );
