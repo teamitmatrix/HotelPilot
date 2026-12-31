@@ -239,6 +239,72 @@
   }
 }
 
+.showcase-visual {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s ease;
+}
+
+.showcase-visual.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .showcase-visual {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+.how-connector-x {
+  left: 16.666%;
+  right: 16.666%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.85s ease 0.12s;
+}
+
+.how-connector-y {
+  transform: scaleY(0);
+  transform-origin: top center;
+  transition: transform 0.85s ease 0.08s;
+}
+
+.how-step {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.55s ease,
+    transform 0.55s ease;
+}
+
+.how-flow.is-visible .how-connector-x {
+  transform: scaleX(1);
+}
+
+.how-flow.is-visible .how-connector-y {
+  transform: scaleY(1);
+}
+
+.how-flow.is-visible .how-step {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .how-connector-x,
+  .how-connector-y,
+  .how-step {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
 /* Sidebar / Header Chat Control Buttons */
 .ai-chat-btn,
 .close-chat-btn {

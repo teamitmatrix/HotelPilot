@@ -13,23 +13,24 @@ import {
   ScatteredOperationsIllustration,
 } from "@/components/marketing/problem-illustrations";
 import {
-  AnalyticsMock,
-  OperationsMock,
-  ReservationsMock,
-} from "@/components/marketing/product-mocks";
+  AnalyticsFeaturePreview,
+  ChannelFeaturePreview,
+  GuestFeaturePreview,
+  HousekeepingFeaturePreview,
+  MultiPropertyFeaturePreview,
+  ReservationFeaturePreview,
+} from "@/components/marketing/feature-previews";
+import { ProductShowcase } from "@/components/marketing/product-showcase";
+import { HowItWorks } from "@/components/marketing/how-it-works";
+import { RoleShowcase } from "@/components/marketing/role-showcase";
 import {
   ArrowRight,
-  BarChart3,
   BedDouble,
   Building2,
-  CalendarDays,
   ChevronDown,
   Eye,
-  Globe2,
   LayoutDashboard,
   MonitorSmartphone,
-  Sparkles,
-  Users,
   UsersRound,
 } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
@@ -56,105 +57,40 @@ const challenges = [
 
 const features = [
   {
-    icon: CalendarDays,
     title: "Reservation Management",
     description:
-      "See arrivals, in-house guests, and upcoming stays on a 14-day board. Create bookings, assign rooms, and check guests in or out from the front desk.",
+      "Manage bookings, guest details, room assignments, check-ins and check-outs from one centralized calendar.",
+    preview: ReservationFeaturePreview,
   },
   {
-    icon: Globe2,
     title: "Channel Management",
     description:
-      "Connect supported channels such as Booking.com and Agoda, then keep rates, availability, and incoming reservations aligned with the property. Available on plans that include the channel manager.",
+      "Manage room availability and rates across connected booking channels from one place.",
+    preview: ChannelFeaturePreview,
   },
   {
-    icon: Sparkles,
     title: "Housekeeping Management",
     description:
-      "Track vacant clean, vacant dirty, occupied, and out-of-service rooms, assign cleaning work, and see which rooms are ready for the next arrival.",
+      "Monitor room cleanliness, maintenance requests and housekeeping progress.",
+    preview: HousekeepingFeaturePreview,
   },
   {
-    icon: Users,
     title: "Guest Management",
     description:
-      "Keep guest profiles, stay history, preferences, and VIP or repeat-guest details in one record that the desk and management can share.",
+      "Keep guest profiles, preferences, stay history and important information organized.",
+    preview: GuestFeaturePreview,
   },
   {
-    icon: BarChart3,
     title: "Reports and Analytics",
     description:
-      "Review occupancy, average daily rate, RevPAR, reservations, and revenue from the hotel’s own reports, with Excel and PDF export where those reports provide it.",
+      "Understand occupancy, ADR, RevPAR, revenue and operational performance through clear reports.",
+    preview: AnalyticsFeaturePreview,
   },
   {
-    icon: Building2,
     title: "Multi-Property Management",
     description:
-      "Owners with more than one hotel can switch properties, review a portfolio dashboard, and compare branch occupancy, ADR, RevPAR, and revenue. Available on plans that include multi-property management.",
-  },
-];
-
-const showcases = [
-  {
-    title: "Reservations at a glance.",
-    description:
-      "The front desk board shows who is arriving, who is in house, and which rooms are assigned, so the team can work the day from one calendar.",
-    mock: ReservationsMock,
-  },
-  {
-    title: "Stay on top of hotel operations.",
-    description:
-      "Room status and housekeeping stay visible together, so supervisors can see which rooms are ready, which still need cleaning, and which are out of service.",
-    mock: OperationsMock,
-  },
-  {
-    title: "Make informed business decisions.",
-    description:
-      "Owners and managers can review occupancy, ADR, RevPAR, and revenue without rebuilding the same figures in a separate spreadsheet.",
-    mock: AnalyticsMock,
-  },
-];
-
-const steps = [
-  {
-    number: "01",
-    title: "Receive Bookings",
-    description:
-      "Take reservations at the front desk, from the hotel’s public booking page, or from a connected channel, and keep each stay on the same board.",
-  },
-  {
-    number: "02",
-    title: "Manage Operations",
-    description:
-      "Assign rooms, update housekeeping, post folio charges, and let each department work from the same stay record through checkout.",
-  },
-  {
-    number: "03",
-    title: "Track Performance",
-    description:
-      "Review occupancy, rates, revenue, and operational reports so owners and managers can see how the hotel is running.",
-  },
-];
-
-const roles = [
-  {
-    title: "Hotel Owners",
-    description:
-      "See how the property is performing, review portfolio figures when more than one hotel is in the group, and keep guest, room, and billing records in a private workspace.",
-  },
-  {
-    title: "Hotel Managers",
-    description:
-      "Follow occupancy, arrivals, room readiness, and reports from one workspace, then coordinate the desk, housekeeping, and finance teams with the same information.",
-  },
-  {
-    title: "Front Desk Teams",
-    description:
-      "Handle reservations, room assignment, check-in, check-out, and folio charges without leaving the desk board.",
-  },
-  {
-    title: "Housekeeping Teams",
-    description:
-      "Work from a current room list, update cleaning status, and mark rooms ready so the front desk knows what can be sold or assigned.",
+      "Manage multiple hotel properties with centralized visibility and operational oversight.",
+    preview: MultiPropertyFeaturePreview,
   },
 ];
 
@@ -443,101 +379,67 @@ export function LandingPage() {
             title="One Platform. Every Part of Your Hotel."
             description="From the front desk to the back office, HotelPilot gives you the tools to manage your property without constantly switching between systems."
           />
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             {features.map((feature) => {
-              const Icon = feature.icon;
+              const Preview = feature.preview;
               return (
-                <Card key={feature.title} className="bg-card">
-                  <CardContent className="pt-6">
-                    <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-accent">
-                      <Icon className="h-5 w-5 text-gold-700 dark:text-gold-400" />
+                <article
+                  key={feature.title}
+                  className="group flex h-full flex-col overflow-hidden rounded-2xl border border-gold-100 bg-ivory shadow-sm transition duration-300 ease-out hover:-translate-y-1 hover:border-gold-400/70 hover:shadow-lg dark:border-border dark:bg-card motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                >
+                  <div className="border-b border-gold-100 bg-muted/50 p-3 sm:p-4 dark:border-border">
+                    <div className="overflow-hidden rounded-xl transition duration-500 ease-out group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100">
+                      <Preview />
                     </div>
-                    <h3 className="mb-2 font-semibold text-forest-800 dark:text-ivory">
+                  </div>
+                  <div className="flex flex-1 flex-col px-5 py-5 sm:px-6">
+                    <h3 className="text-lg font-semibold tracking-tight text-forest-800 dark:text-ivory">
                       {feature.title}
                     </h3>
-                    <p className="text-sm leading-relaxed text-muted-foreground">
+                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                       {feature.description}
                     </p>
-                  </CardContent>
-                </Card>
+                  </div>
+                </article>
               );
             })}
           </div>
         </div>
       </section>
 
-      <section id="showcase" className="scroll-mt-24 mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-        <SectionHeading title="A Clearer View of Your Entire Hotel." />
-        <div className="space-y-16">
-          {showcases.map((showcase, index) => {
-            const Mock = showcase.mock;
-            return (
-              <div
-                key={showcase.title}
-                className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12"
-              >
-                <div
-                  className={
-                    index % 2 === 1 ? "min-w-0 lg:order-2" : "min-w-0"
-                  }
-                >
-                  <h3 className="text-2xl font-semibold tracking-tight text-forest-800 dark:text-ivory">
-                    {showcase.title}
-                  </h3>
-                  <p className="mt-3 text-base leading-relaxed text-muted-foreground">
-                    {showcase.description}
-                  </p>
-                </div>
-                <div
-                  className={
-                    index % 2 === 1 ? "min-w-0 lg:order-1" : "min-w-0"
-                  }
-                >
-                  <Mock />
-                </div>
-              </div>
-            );
-          })}
+      <section
+        id="showcase"
+        className="scroll-mt-24 border-y border-gold-100 bg-muted/30 dark:border-border"
+      >
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24">
+          <SectionHeading title="A Clearer View of Your Entire Hotel." />
+          <ProductShowcase />
         </div>
       </section>
 
-      <section className="border-y border-gold-100 bg-muted/40 dark:border-border">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-          <SectionHeading title="From Reservation to Checkout, Everything Stays Connected." />
-          <div className="grid gap-8 md:grid-cols-3">
-            {steps.map((step) => (
-              <div key={step.number}>
-                <div className="mb-3 text-5xl font-bold text-gold-600/30 dark:text-gold-400/30">
-                  {step.number}
-                </div>
-                <h3 className="mb-2 font-semibold text-forest-800 dark:text-ivory">
-                  {step.title}
-                </h3>
-                <p className="text-sm leading-relaxed text-muted-foreground">
-                  {step.description}
-                </p>
-              </div>
-            ))}
-          </div>
+      <section
+        id="how-it-works"
+        className="scroll-mt-24 border-y border-gold-100 bg-muted/40 dark:border-border"
+      >
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
+          <SectionHeading
+            eyebrow="How it works"
+            title="From Reservation to Checkout, Everything Stays Connected."
+            description="Bring your hotel operations together with a streamlined workflow designed to keep your team organized."
+          />
+          <HowItWorks />
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-        <SectionHeading title="One Connected Workspace. Different Teams. Shared Visibility." />
-        <div className="grid gap-6 md:grid-cols-2">
-          {roles.map((role) => (
-            <Card key={role.title} className="border-0 bg-muted/40 shadow-none">
-              <CardContent className="pt-6">
-                <h3 className="mb-2 font-semibold text-forest-800 dark:text-ivory">
-                  {role.title}
-                </h3>
-                <p className="text-sm leading-relaxed text-muted-foreground">
-                  {role.description}
-                </p>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+      <section
+        id="roles"
+        className="scroll-mt-24 mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20"
+      >
+        <SectionHeading
+          title="One Connected Workspace. Different Teams. Shared Visibility."
+          description="HotelPilot connects owners, managers, front desk and housekeeping in one workspace, so every team works from the same operational picture."
+        />
+        <RoleShowcase />
       </section>
 
       <section

@@ -14,6 +14,7 @@ export function proxy(request: NextRequest) {
     pathname.startsWith("/_next/") ||
     pathname.startsWith("/favicon") ||
     pathname.startsWith("/hotelpilot-logo/") ||
+    pathname.startsWith("/marketing/") ||
     pathname === "/manifest.json" ||
     pathname === "/apple-touch-icon.png" ||
     pathname === "/icon.svg"
@@ -57,5 +58,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|favicon.svg|apple-touch-icon.png|hotelpilot-logo/).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|favicon.svg|apple-touch-icon.png|hotelpilot-logo/|marketing/).*)"],
 };
